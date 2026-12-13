@@ -42,7 +42,8 @@ _RANKING_PROMPT = (
 )
 _REPORT_PROMPT = (
     "Write the procurement report content described by the report agent instructions, "
-    "using only the provided data."
+    "using only the provided data. Keep every section concise (at most 120 words) and "
+    "give at most 5 recommendations."
 )
 
 

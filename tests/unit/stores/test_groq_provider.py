@@ -43,3 +43,5 @@ class TestAgentHandle:
         assert captured["base_url"] == GROQ_BASE_URL
         assert captured["custom_openai"] is True
         assert captured["api_key"] == "test-key"
+        assert captured["reasoning_effort"] == "low"
+        assert captured["max_completion_tokens"] == 4096

@@ -10,6 +10,7 @@ from src.stores.llm.providers.CrewLLMProvider import CrewLLMProvider
 __all__ = ["GROQ_BASE_URL", "GroqProvider"]
 
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+MAX_COMPLETION_TOKENS = 4096
 
 
 class GroqProvider(CrewLLMProvider):
@@ -27,5 +28,8 @@ class GroqProvider(CrewLLMProvider):
             "base_url": GROQ_BASE_URL,
             "custom_openai": True,
             "temperature": self._temperature,
+            "max_completion_tokens": MAX_COMPLETION_TOKENS,
         }
+        if "gpt-oss" in self._model:
+            options["reasoning_effort"] = "low"
         return LLM(model=f"openai/{self._model}", **options)
