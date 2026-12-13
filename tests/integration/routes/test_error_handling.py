@@ -106,7 +106,6 @@ def test_lifespan_closes_resources_cleanly() -> None:
     with TestClient(create_app(make_settings())) as client:
         assert client.get("/health").status_code == 200
         container = client.app.state.container  # type: ignore[attr-defined]
-    # After the context manager exits, the container has been shut down.
     assert container is not None
     assert container.observability.active is False
 

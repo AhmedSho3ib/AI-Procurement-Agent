@@ -1,10 +1,4 @@
-"""Search related data contracts.
-
-These models mirror the structured output produced by the prototype's
-``SignleSearchResult`` / ``AllSearchResults`` models. They are pure data
-containers: URL quality rules live in
-``src.services.procurement_service.rules.url_validation``.
-"""
+"""Search related data contracts."""
 
 from __future__ import annotations
 
@@ -14,13 +8,7 @@ __all__ = ["SearchResult", "SearchResults", "SuggestedSearchQueries"]
 
 
 class SearchResult(BaseModel):
-    """A single search engine hit.
-
-    ``url`` is intentionally typed as ``str`` rather than ``HttpUrl``: suspicious
-    or malformed URLs coming back from a search provider are *filtered* by
-    deterministic rules instead of failing the whole batch. Rejecting the entire
-    response because one of ten hits is malformed would lose nine valid results.
-    """
+    """A single search engine hit."""
 
     model_config = ConfigDict(str_strip_whitespace=True)
 

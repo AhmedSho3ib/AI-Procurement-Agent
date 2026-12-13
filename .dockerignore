@@ -1,12 +1,7 @@
-# Keep the Docker build context small and free of secrets.
-# The image only needs src/, templates/, pyproject.toml, requirements.txt and README.md.
-
-# --- Secrets / local configuration -----------------------------------------
 .env
 .env.*
 !.env.example
 
-# --- Python environments and caches ----------------------------------------
 .venv/
 venv/
 __pycache__/
@@ -20,14 +15,12 @@ build/
 dist/
 *.egg-info/
 
-# --- Tests, docs and tooling ------------------------------------
 tests/
 docs/
 scripts/
 .github/
 .editorconfig
 
-# --- Runtime artifacts ------------------------------------------------------
 ai-agent-output/
 data/
 *.db
@@ -35,7 +28,6 @@ data/
 logs/
 *.log
 
-# --- Editors / OS -----------------------------------------------------------
 .idea/
 .vscode/
 *.swp

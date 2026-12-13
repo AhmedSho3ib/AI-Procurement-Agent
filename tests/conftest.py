@@ -1,17 +1,4 @@
-"""Shared pytest fixtures.
-
-The entire suite runs **offline**: mock providers, in-memory persistence and
-``_env_file=None`` so a developer's real ``.env`` (and their API keys) can never
-influence a test result.
-
-Two guards enforce that hermeticity (see ``docs/DEVELOPMENT.md`` §3):
-
-1. ``dotenv.load_dotenv`` is neutralised. CrewAI (through litellm) calls
-   ``load_dotenv()`` at import time, which would otherwise inject the real ``.env``
-   credentials into ``os.environ`` mid-session and make tests order dependent.
-2. An autouse fixture removes provider credentials from ``os.environ`` before every
-   test, as defence in depth.
-"""
+"""Shared pytest fixtures."""
 
 from __future__ import annotations
 
@@ -23,7 +10,6 @@ from typing import Any
 
 import pytest
 
-# --- Guard 1: stop third-party libraries from loading the developer's .env -----
 try:
     import dotenv
 
@@ -32,8 +18,6 @@ try:
 except Exception:  # noqa: BLE001 - the guard is best effort and must never fail collection
     pass
 
-# Force a hermetic environment before any application module is imported. These
-# override whatever is in `.env`, guaranteeing no test can reach a real provider.
 os.environ.update(
     {
         "APP_ENVIRONMENT": "test",
@@ -67,7 +51,6 @@ FIXTURES_DIR = Path(__file__).parent / "fixtures"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES_DIR = REPO_ROOT / "templates"
 
-#: Credentials that must never be visible to a test, whatever the host environment.
 CREDENTIAL_ENV_VARS = (
     "GOOGLE_API_KEY",
     "GROQ_API_KEY",
@@ -169,11 +152,6 @@ def procurement_request() -> ProcurementRequest:
         score_threshold=0.10,
         top_n=4,
     )
-
-
-# --------------------------------------------------------------------------- #
-# Fixture data (captured from the original prototype's run)
-# --------------------------------------------------------------------------- #
 
 
 @pytest.fixture(scope="session")

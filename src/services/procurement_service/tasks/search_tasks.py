@@ -21,11 +21,7 @@ def build_search_task(
     output_file: str | None = None,
     context: list[Any] | None = None,
 ) -> Any:
-    """Create the search execution task.
-
-    ``context`` carries the previous task output so the agent sees the suggested
-    queries as data rather than having to re-derive them.
-    """
+    """Create the search execution task."""
     from crewai import Task
 
     library = prompts or get_prompt_library()

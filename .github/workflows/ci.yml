@@ -13,7 +13,6 @@ concurrency:
 
 env:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
-  # Tests must never require real credentials. Mock providers are used everywhere.
   ENVIRONMENT: test
   LLM_PROVIDER: mock
   SEARCH_PROVIDER: mock
@@ -69,10 +68,6 @@ jobs:
             echo "::error::.env must never be committed"
             exit 1
           fi
-          # Scan application code, scripts and infrastructure only. The test suite
-          # intentionally contains credential-shaped strings (the redaction tests in
-          # tests/unit/stores/test_provider_errors.py) and docs contain example UUIDs,
-          # so those paths are excluded to keep this check meaningful.
           if git grep -nE 'AIza[0-9A-Za-z_-]{20,}|tvly-[0-9A-Za-z]{20,}|sgai-[0-9A-Za-z]{20,}|sk-[0-9A-Za-z]{20,}|AQ\.[0-9A-Za-z_.-]{20,}' \
               -- src scripts templates .github Dockerfile docker-compose.yml Makefile pyproject.toml '.env.example'; then
             echo "::error::Potential secret detected in tracked files"

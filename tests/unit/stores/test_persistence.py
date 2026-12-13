@@ -107,7 +107,6 @@ class TestSQLiteSpecifics:
         assert target.exists()
 
     def test_initialisation_failure_raises_persistence_error(self, tmp_path: Path) -> None:
-        # A directory path used as a database file cannot be opened.
         directory = tmp_path / "a-directory"
         directory.mkdir()
         with pytest.raises(PersistenceError):

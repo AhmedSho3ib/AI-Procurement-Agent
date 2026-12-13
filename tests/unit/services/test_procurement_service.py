@@ -1,9 +1,4 @@
-"""Service orchestration tests.
-
-The service is exercised with a fake workflow so that the deterministic
-post-processing (filtering, deduplication, ranking, truncation, reporting,
-persistence) is verified independently of any agent behaviour.
-"""
+"""Service orchestration tests."""
 
 from __future__ import annotations
 
@@ -342,8 +337,6 @@ class TestScrapedProductHandling:
     def test_scraped_products_are_not_reported_without_ranking(
         self, procurement_request: ProcurementRequest, scraped_product: ScrapedProduct
     ) -> None:
-        # A workflow that returns only scraped products (no ranking) must not
-        # fabricate ranked products for the report.
         workflow = FakeWorkflow(WorkflowResult(scraped_products=[scraped_product], report=_report()))
         service = _service(workflow)
 

@@ -1,11 +1,4 @@
-"""CrewAI orchestration of the procurement pipeline.
-
-This is the production workflow: four agents (query recommendation, search,
-extraction, reporting) executed sequentially by a CrewAI ``Crew``.
-
-Everything CrewAI specific lives behind this module. The service, controller and
-API only see :class:`ProcurementWorkflow` and :class:`WorkflowResult`.
-"""
+"""CrewAI orchestration of the procurement pipeline."""
 
 from __future__ import annotations
 
@@ -72,7 +65,6 @@ class CrewAIProcurementWorkflow(ProcurementWorkflow):
             "scraper": self._scraper_store.describe(),
         }
 
-    # ------------------------------------------------------------------ builder
     def build_crew(self, context: WorkflowContext) -> tuple[Any, dict[str, Any]]:
         """Assemble the crew. Kept public so wiring can be verified in tests."""
         _require_crewai()
@@ -165,7 +157,6 @@ class CrewAIProcurementWorkflow(ProcurementWorkflow):
         }
         return crew, named
 
-    # ------------------------------------------------------------------ execute
     def execute(self, request: ProcurementRequest) -> WorkflowResult:
         context = WorkflowContext.from_request(request, self._settings)
         crew, tasks = self.build_crew(context)
@@ -249,7 +240,6 @@ class CrewAIProcurementWorkflow(ProcurementWorkflow):
             },
         )
 
-    # ------------------------------------------------------------------ helpers
     def _agent_options(self) -> dict[str, Any]:
         """Bounded execution limits so an agent can never hang a request forever."""
         budget = max(self._settings.request_timeout_seconds * 4, 60.0)

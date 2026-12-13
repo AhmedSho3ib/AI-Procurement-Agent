@@ -1,9 +1,4 @@
-"""CrewAI agent factories.
-
-Each module in this package builds exactly one agent from a prompt file and, when
-required, the store-backed tools that agent is allowed to use. Agents never
-import providers or SDKs directly.
-"""
+"""CrewAI agent factories."""
 
 from src.services.procurement_service.agents.extraction_agent import (
     build_extraction_agent,

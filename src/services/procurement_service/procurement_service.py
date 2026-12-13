@@ -1,19 +1,4 @@
-"""The procurement service: core business workflow orchestration.
-
-Responsibilities
-----------------
-* Run the configured workflow (agentic or deterministic).
-* Apply the deterministic business rules to whatever the workflow produced.
-* Build the report context and render the report through the reporting store.
-* Persist the run through the persistence layer.
-* Return a fully populated :class:`ProcurementResponse`.
-
-Non-responsibilities
---------------------
-* No HTTP/transport awareness.
-* No provider/SDK knowledge (only interfaces).
-* No prompt or agent construction (that lives in ``crew.py`` / ``sequential.py``).
-"""
+"""The procurement service: core business workflow orchestration."""
 
 from __future__ import annotations
 
@@ -72,7 +57,6 @@ class ProcurementService:
         self._observability = observability
         self._provider_info = dict(provider_info or {})
 
-    # ------------------------------------------------------------------ public
     def run(self, request: ProcurementRequest) -> ProcurementResponse:
         """Execute a procurement run and return the response contract."""
         request_id = str(uuid4())
@@ -155,7 +139,6 @@ class ProcurementService:
             )
         return record.response
 
-    # ------------------------------------------------------------------ steps
     def _post_process_search_results(
         self,
         request: ProcurementRequest,
@@ -234,11 +217,7 @@ class ProcurementService:
             return None
 
     def _persist(self, response: ProcurementResponse) -> str | None:
-        """Persist the run. A storage outage must not destroy a completed result.
-
-        Returns a warning message when persistence failed so the caller can attach
-        it to the (already built) response.
-        """
+        """Persist the run. A storage outage must not destroy a completed result."""
         try:
             self._repository.save(ProcurementRecord.from_response(response))
         except PersistenceError as error:
@@ -288,11 +267,7 @@ def build_workflow(
     settings: Settings,
     prompts: PromptLibrary | None = None,
 ) -> ProcurementWorkflow:
-    """Create the workflow selected by ``WORKFLOW`` (``crew`` or ``sequential``).
-
-    Both implementations accept the same collaborators, so switching strategies
-    is a configuration change and never a code change.
-    """
+    """Create the workflow selected by ``WORKFLOW`` (``crew`` or ``sequential``)."""
     shared: dict[str, Any] = {
         "llm": llm,
         "search_store": search_store,

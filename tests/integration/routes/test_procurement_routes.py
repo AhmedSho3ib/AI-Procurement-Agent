@@ -1,9 +1,4 @@
-"""Procurement API integration tests: the full stack with mock providers.
-
-These tests exercise routes -> schema -> controller -> service -> workflow ->
-stores -> persistence -> report rendering, with no network access and no
-credentials.
-"""
+"""Procurement API integration tests: the full stack with mock providers."""
 
 from __future__ import annotations
 
@@ -131,9 +126,9 @@ class TestRequestValidation:
     @pytest.mark.parametrize(
         "payload",
         [
-            {"websites": ["www.amazon.eg"]},  # product missing
-            {"product": "x", "websites": ["www.amazon.eg"]},  # product too short
-            {"product": "coffee machine", "websites": []},  # no websites
+            {"websites": ["www.amazon.eg"]},
+            {"product": "x", "websites": ["www.amazon.eg"]},
+            {"product": "coffee machine", "websites": []},
             {"product": "coffee machine", "websites": ["a.com"], "score_threshold": 5},
             {"product": "coffee machine", "websites": ["a.com"], "max_queries": 0},
             {"product": "coffee machine", "websites": ["a.com"], "top_n": 999},

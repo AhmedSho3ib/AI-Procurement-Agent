@@ -1,19 +1,4 @@
-"""Deterministic URL validation.
-
-The LLM proposes URLs; this module decides whether they are usable. Keeping the
-decision in code makes it explainable, testable and impossible for a model to
-talk its way around.
-
-Rules implemented:
-
-* structural validity (absolute ``http(s)`` URL with a host),
-* blocked schemes (``javascript:``, ``mailto:``, ``data:``, ...),
-* suspicious paths (login, cart, checkout, redirects, tracking pixels),
-* obvious non-product pages (blog, news, help, category, search listings),
-* positive product-page signals (``/dp/``, ``/product/``, ``/p/``, ``.html``),
-* optional domain allow-list derived from the request's target websites,
-* URL normalisation used for deduplication and reporting.
-"""
+"""Deterministic URL validation."""
 
 from __future__ import annotations
 
@@ -37,7 +22,6 @@ __all__ = [
 
 BLOCKED_SCHEMES: frozenset[str] = frozenset({"javascript", "mailto", "tel", "data", "ftp", "file", "about"})
 
-#: A narrow subset of non-product markers used for the "suspicious" verdict.
 _SUSPICIOUS_PATHS: tuple[str, ...] = (
     "/login",
     "/signin",
@@ -50,7 +34,6 @@ _SUSPICIOUS_PATHS: tuple[str, ...] = (
     "/compare",
 )
 
-#: Path fragments that never point at a purchasable single product page.
 NON_PRODUCT_MARKERS: tuple[str, ...] = (
     "/blog",
     "/news",
@@ -87,7 +70,6 @@ NON_PRODUCT_MARKERS: tuple[str, ...] = (
     "/redirect",
 )
 
-#: Path fragments that usually *do* point at a single product page.
 PRODUCT_MARKERS: tuple[str, ...] = (
     "/dp/",
     "/gp/product/",
@@ -104,7 +86,6 @@ PRODUCT_MARKERS: tuple[str, ...] = (
     ".htm",
 )
 
-#: Query parameters that only exist for tracking; removed when normalising.
 _TRACKING_PARAMS: frozenset[str] = frozenset(
     {
         "gclid",
@@ -129,7 +110,6 @@ _TRACKING_PARAMS: frozenset[str] = frozenset(
     }
 )
 
-#: Domains that are never product sources.
 _SUSPICIOUS_DOMAIN_MARKERS: tuple[str, ...] = (
     "bit.ly",
     "tinyurl.com",
@@ -182,12 +162,7 @@ def normalize_domain(url: str) -> str:
 
 
 def extract_domain(website: str) -> str | None:
-    """Extract a comparable domain from a request website entry.
-
-    Handles ``"www.amazon.eg"``, ``"https://www.noon.com/egypt-en"`` and
-    ``"Jumia Egypt"`` (the last one returns ``None``: a human readable label
-    cannot be matched against a URL host, so the allow-list simply ignores it).
-    """
+    """Extract a comparable domain from a request website entry."""
     candidate = (website or "").strip().lower()
     if not candidate:
         return None
@@ -202,11 +177,7 @@ def extract_domain(website: str) -> str | None:
 
 
 def is_allowed_domain(url: str, allowed_domains: frozenset[str] | set[str] | None) -> bool:
-    """Allow when the URL host equals or is a subdomain of an allowed domain.
-
-    An empty/``None`` allow-list means "no domain restriction" (for example when
-    the caller supplied marketplace display names instead of domains).
-    """
+    """Allow when the URL host equals or is a subdomain of an allowed domain."""
     if not allowed_domains:
         return True
     domain = normalize_domain(url)
@@ -256,9 +227,9 @@ def is_likely_product_page(url: str) -> bool:
 
 
 _PRODUCT_ID_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"/dp/(?P<id>[A-Z0-9]{8,14})", re.IGNORECASE),  # amazon ASIN
-    re.compile(r"/(?P<id>N[0-9A-Z]{6,12})/p/?", re.IGNORECASE),  # noon product code
-    re.compile(r"[-/](?P<id>\d{5,})\.html", re.IGNORECASE),  # jumia style numeric id
+    re.compile(r"/dp/(?P<id>[A-Z0-9]{8,14})", re.IGNORECASE),
+    re.compile(r"/(?P<id>N[0-9A-Z]{6,12})/p/?", re.IGNORECASE),
+    re.compile(r"[-/](?P<id>\d{5,})\.html", re.IGNORECASE),
 )
 
 
@@ -280,11 +251,7 @@ def extract_product_identifier(url: str) -> str | None:
 
 
 def normalize_url(url: str, *, drop_query: bool = False) -> str:
-    """Canonical form used for deduplication and reporting.
-
-    Lowercases the scheme/host, removes ``www.``, tracking parameters and the
-    fragment, sorts the remaining query parameters and drops a trailing slash.
-    """
+    """Canonical form used for deduplication and reporting."""
     parsed = _parse(url)
     if parsed is None:
         return (url or "").strip()

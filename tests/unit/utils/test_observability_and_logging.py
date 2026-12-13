@@ -1,12 +1,4 @@
-"""Observability and logging behaviour.
-
-The AgentOps integration is optional and fail-safe. These tests prove three
-properties that matter in production:
-
-* telemetry is never enabled implicitly,
-* a telemetry failure never propagates and never pretends to be working,
-* when enabled, the session is wired and closed correctly.
-"""
+"""Observability and logging behaviour."""
 
 from __future__ import annotations
 
@@ -77,8 +69,6 @@ class TestDisabledByDefault:
 
 class TestMisconfiguration:
     def test_enabled_without_a_key_reports_the_cause(self) -> None:
-        # Settings normally rejects this combination; the manager defends against it
-        # anyway, which is what these two tests exercise.
         settings = make_settings(agentops_enabled=False).model_copy(
             update={"agentops_enabled": True, "agentops_api_key": None}
         )
@@ -130,7 +120,6 @@ class TestEnabled:
         settings = make_settings(agentops_enabled=True, agentops_api_key="not-a-uuid-key")
         manager = ObservabilityManager(settings)
 
-        # The shape is suspicious but the SDK remains the source of truth.
         assert manager.start() is True
         assert fake_agentops.init_calls[0]["api_key"] == "not-a-uuid-key"
 
@@ -157,7 +146,7 @@ class TestEnabled:
         manager = ObservabilityManager(settings)
         manager.start()
 
-        manager.end("Success")  # must not raise
+        manager.end("Success")
 
         assert manager.active is False
         assert manager.last_error is not None
@@ -181,7 +170,6 @@ class TestTracingEnvironment:
 
         import os
 
-        # Duplicate span export was a real defect in the prototype.
         assert os.environ["CREWAI_TRACING_ENABLED"] == "false"
 
     def test_respects_an_explicit_crewai_tracing_opt_in(

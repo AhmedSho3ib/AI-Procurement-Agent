@@ -1,9 +1,4 @@
-"""Root convenience entrypoint: start the API with ``python main.py``.
-
-Equivalent to ``python -m src.main`` and to the documented
-``uvicorn src.main:create_app --factory`` invocation. It exists so the service can
-be started from the project root without remembering uvicorn flags.
-"""
+"""Root convenience entrypoint: start the API with ``python main.py``."""
 
 from __future__ import annotations
 

@@ -22,11 +22,7 @@ _BRANDS = ("Northwind", "Acme", "Contoso", "Globex", "Initech")
 
 
 class MockProvider(ScraperInterface):
-    """Derives a stable synthetic product from a URL.
-
-    The same URL always yields the same product and price, so the mock pipeline
-    is reproducible across test runs and CI machines.
-    """
+    """Derives a stable synthetic product from a URL."""
 
     provider = ScraperProvider.MOCK
 
@@ -41,8 +37,6 @@ class MockProvider(ScraperInterface):
 
         digest = hashlib.sha256(normalised.encode("utf-8")).hexdigest()
         brand = _BRANDS[int(digest[:8], 16) % len(_BRANDS)]
-        # A wide, prime bucket spread keeps synthetic prices realistically varied
-        # while staying perfectly reproducible for a given URL.
         price = self._base_price + ((int(digest[8:16], 16) % 97) * self._price_step)
         discount = 15.0 if int(digest[16:18], 16) % 2 == 0 else None
         original_price = round(price / (1 - (discount / 100.0)), 2) if discount else None
@@ -73,7 +67,5 @@ def _title_from_url(url: str) -> str:
         if not word.isdigit() and word.lower() not in {"html", "htm", "php", "aspx"}
     ]
     if "Site" in words:
-        # The mock search provider appends "site:<domain>" to the slug; drop it so
-        # demo titles read like real products.
         words = words[: words.index("Site")]
     return " ".join(words[:8]) or "Synthetic Product"

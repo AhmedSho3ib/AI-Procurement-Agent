@@ -1,10 +1,4 @@
-"""The report renderer contract.
-
-The LLM produces :class:`~src.schemas.reports.ProcurementReport` content; a
-renderer turns that content plus deterministic context into an artifact. Keeping
-presentation here (and in ``templates/``) is what removed the giant HTML string
-from the prototype's agent code.
-"""
+"""The report renderer contract."""
 
 from __future__ import annotations
 
@@ -29,11 +23,7 @@ class ReportInterface(ABC):
         context: ReportContext,
         report_format: ReportFormat = ReportFormat.HTML,
     ) -> RenderedReport:
-        """Render ``report`` (content) against ``context`` (data) in ``report_format``.
-
-        Raises:
-            ReportGenerationError: the format is unsupported or rendering failed.
-        """
+        """Render ``report`` (content) against ``context`` (data) in ``report_format``."""
 
     def describe(self) -> dict[str, Any]:
         """Secret-free provider information for health checks and traces."""

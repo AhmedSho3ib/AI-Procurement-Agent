@@ -1,22 +1,4 @@
-"""Type-safe, centralised application configuration.
-
-All environment access happens here. Nothing else in the codebase reads
-``os.environ`` for application configuration, which keeps secrets in one place and
-makes the application testable by constructing :class:`Settings` directly.
-
-Two deliberate design decisions
--------------------------------
-1. **Namespaced behaviour settings.** Application settings use the ``APP_``
-   prefix (``APP_PORT``, ``APP_DEBUG``, ``APP_ENVIRONMENT``). Ambient variables
-   such as a stray ``DEBUG`` or ``PORT`` in a host environment must not silently
-   reconfigure the service - a collision that this project hit in practice.
-2. **Canonical provider credentials.** ``GROQ_API_KEY``, ``GOOGLE_API_KEY``, ``TVLY_API_KEY``,
-   ``SCRAPEGRAPH_API_KEY`` and friends keep their canonical, unprefixed names so
-   that existing provider tooling and the original ``.env`` keep working.
-
-Secrets use :class:`pydantic.SecretStr`, so accidental logging or serialisation
-renders ``**********`` instead of the credential.
-"""
+"""Type-safe, centralised application configuration."""
 
 from __future__ import annotations
 
@@ -44,9 +26,6 @@ __all__ = [
 Environment = Literal["local", "development", "staging", "production", "test"]
 LogFormat = Literal["console", "json"]
 
-# Provider names intentionally mirror the enums in ``src.stores.*``. They are
-# declared as literals here so that ``utils`` never imports ``stores`` (which
-# would invert the dependency direction); a test asserts the two stay in sync.
 LLMProviderName = Literal["gemini", "groq", "mock"]
 SearchProviderName = Literal["tavily", "mock"]
 ScraperProviderName = Literal["scrapegraph", "mock"]
@@ -55,13 +34,14 @@ WorkflowName = Literal["crew", "sequential"]
 PersistenceBackend = Literal["sqlite", "memory"]
 
 _ENV_PREFIX = "APP_"
+_PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
     """Runtime configuration resolved from ``APP_*`` variables and provider keys."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=_PROJECT_ROOT / ".env",
         env_file_encoding="utf-8",
         env_prefix=_ENV_PREFIX,
         case_sensitive=False,
@@ -69,8 +49,6 @@ class Settings(BaseSettings):
         populate_by_name=True,
     )
 
-    # --- Application -------------------------------------------------------
-    # ``app_*`` fields would otherwise resolve to ``APP_APP_*``; alias to ``APP_*``.
     app_name: str = Field(default="AI Procurement Agent", validation_alias=AliasChoices("APP_NAME"))
     app_description: str = Field(
         default="An AI agent that can help you with procurement tasks.",
@@ -82,20 +60,17 @@ class Settings(BaseSettings):
     host: str = "0.0.0.0"
     port: int = Field(default=8000, ge=1, le=65535)
     api_prefix: str = "/api/v1"
-    cors_allow_origins: str = ""  # comma separated; empty disables CORS entirely
+    cors_allow_origins: str = ""
 
-    # --- Logging -----------------------------------------------------------
     log_level: str = "INFO"
     log_format: LogFormat = "console"
 
-    # --- Provider selection -------------------------------------------------
     llm_provider: LLMProviderName = "groq"
     search_provider: SearchProviderName = "tavily"
     scraper_provider: ScraperProviderName = "scrapegraph"
     report_provider: ReportProviderName = "jinja"
     workflow: WorkflowName = "crew"
 
-    # --- LLM (canonical provider credentials) -------------------------------
     google_api_key: SecretStr | None = Field(
         default=None,
         validation_alias=AliasChoices("GOOGLE_API_KEY", "APP_GOOGLE_API_KEY"),
@@ -114,20 +89,17 @@ class Settings(BaseSettings):
     )
     llm_temperature: float = Field(default=0.0, ge=0.0, le=2.0)
 
-    # --- Search -------------------------------------------------------------
     tvly_api_key: SecretStr | None = Field(
         default=None,
         validation_alias=AliasChoices("TVLY_API_KEY", "TAVILY_API_KEY", "APP_TVLY_API_KEY"),
     )
     search_max_results: int = Field(default=10, ge=1, le=50)
 
-    # --- Scraping -----------------------------------------------------------
     scrapegraph_api_key: SecretStr | None = Field(
         default=None,
         validation_alias=AliasChoices("SCRAPEGRAPH_API_KEY", "APP_SCRAPEGRAPH_API_KEY"),
     )
 
-    # --- Observability ------------------------------------------------------
     agentops_enabled: bool = False
     agentops_api_key: SecretStr | None = Field(
         default=None,
@@ -140,21 +112,17 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("CREWAI_TRACING_ENABLED", "APP_CREWAI_TRACING_ENABLED"),
     )
 
-    # --- Reliability --------------------------------------------------------
     request_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
     max_retries: int = Field(default=3, ge=1, le=10)
     retry_backoff_seconds: float = Field(default=0.5, ge=0, le=30)
 
-    # --- Persistence --------------------------------------------------------
     persistence_backend: PersistenceBackend = "sqlite"
     sqlite_path: str = "data/procurement.db"
 
-    # --- Reporting ----------------------------------------------------------
     report_output_dir: str = "ai-agent-output"
     report_template_dir: str = "templates"
     report_template: str = "procurement_report.html"
 
-    # ------------------------------------------------------------------ utils
     @field_validator("log_level")
     @classmethod
     def _uppercase_log_level(cls, value: str) -> str:
@@ -166,12 +134,7 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _validate_provider_credentials(self) -> Settings:
-        """Fail fast on *internally inconsistent* configuration.
-
-        Missing credentials for a selected real provider is operator error, so it
-        is surfaced at startup rather than during the first request. Mock providers
-        never require credentials.
-        """
+        """Fail fast on *internally inconsistent* configuration."""
         if self.llm_provider == "groq" and not self._has_secret(self.groq_api_key):
             raise ValueError("LLM_PROVIDER=groq requires GROQ_API_KEY to be set")
         if self.llm_provider == "gemini" and not self._has_secret(self.google_api_key):
@@ -195,7 +158,6 @@ class Settings(BaseSettings):
     def _has_secret(value: SecretStr | None) -> bool:
         return value is not None and bool(value.get_secret_value().strip())
 
-    # ------------------------------------------------------------- properties
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
@@ -213,10 +175,7 @@ class Settings(BaseSettings):
         return Path(self.report_output_dir)
 
     def safe_summary(self) -> dict[str, object]:
-        """Configuration snapshot with **no** secret material.
-
-        Safe to return from ``/health``, log at startup or attach to a trace.
-        """
+        """Configuration snapshot with **no** secret material."""
         return {
             "app_name": self.app_name,
             "app_version": self.app_version,

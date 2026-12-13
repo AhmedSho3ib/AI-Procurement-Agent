@@ -1,14 +1,4 @@
-"""Composition root.
-
-This is the only place in the codebase that knows *both* the concrete providers
-and the objects that consume them. Everything is assembled here and injected
-downwards, which is what makes the rest of the application testable: a test can
-build the same container with mock providers and no credentials.
-
-Dependency direction stays one-way:
-
-    Container -> controllers -> services -> (stores, persistence, rules)
-"""
+"""Composition root."""
 
 from __future__ import annotations
 
@@ -48,7 +38,6 @@ class AppContainer:
     procurement_controller: ProcurementController
     provider_info: dict[str, Any] = field(default_factory=dict)
 
-    # ------------------------------------------------------------- lifecycle
     def start(self) -> None:
         """Start long-lived integrations (observability)."""
         self.observability.start()

@@ -1,9 +1,4 @@
-"""Deterministic filtering and ranking rules.
-
-Applied by the service *after* the LLM workflow, so the guarantees (no invalid
-URLs, no zero prices, no duplicate listings, ranked output) hold regardless of
-what a model produced.
-"""
+"""Deterministic filtering and ranking rules."""
 
 from __future__ import annotations
 
@@ -30,7 +25,6 @@ logger = get_logger(__name__)
 
 T = TypeVar("T")
 
-#: A price below this is treated as "not extracted" rather than a real price.
 MIN_ACCEPTABLE_PRICE = 0.0
 
 
@@ -57,11 +51,7 @@ def filter_search_results(
     score_threshold: float,
     allowed_domains: frozenset[str] | set[str] | None = None,
 ) -> FilterOutcome[SearchResult]:
-    """Keep only credible, in-scope, single-product search results.
-
-    Rejections are recorded with a human readable reason so that the API can
-    explain *why* a candidate was dropped instead of silently losing data.
-    """
+    """Keep only credible, in-scope, single-product search results."""
     outcome: FilterOutcome[SearchResult] = FilterOutcome()
     for result in results:
         if result.score < score_threshold:

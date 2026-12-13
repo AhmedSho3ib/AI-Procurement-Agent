@@ -1,8 +1,4 @@
-"""Factory tests: configuration-driven provider resolution.
-
-These tests prove the Interface -> Factory -> Provider pattern actually works:
-swapping an implementation is a configuration value, not a code change.
-"""
+"""Factory tests: configuration-driven provider resolution."""
 
 from __future__ import annotations
 
@@ -48,7 +44,6 @@ class TestLLMFactory:
         assert provider.model_name == "openai/gpt-oss-20b"
 
     def test_explicit_provider_argument_overrides_settings(self) -> None:
-        # gemini without a key must fail, which proves the argument took effect.
         with pytest.raises(ConfigurationError):
             LLMFactory.create(make_settings(llm_provider="mock"), provider="gemini")
 
@@ -74,7 +69,6 @@ class TestSearchFactory:
         assert provider.describe()["include_domains"] == ["www.amazon.eg"]
 
     def test_tavily_without_key_is_rejected_by_settings(self) -> None:
-        # Settings fail fast: an inconsistent configuration must not reach runtime.
         with pytest.raises(ValidationError):
             make_settings(search_provider="tavily")
 

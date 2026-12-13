@@ -1,13 +1,4 @@
-"""Procurement persistence: schema, records and repositories.
-
-Scope is deliberately minimal. The product needs an auditable trail of
-procurement runs (what was asked, what was found, which report was produced), so
-a single table is enough. There is no ORM, no migrations framework and no
-connection pool to operate: SQLite via the standard library covers the load and
-keeps the deployment a single container.
-
-Database concerns stay here. Routes, schemas and the service never see SQL.
-"""
+"""Procurement persistence: schema, records and repositories."""
 
 from __future__ import annotations
 
@@ -35,7 +26,6 @@ __all__ = [
 
 logger = get_logger(__name__)
 
-#: DDL for the storage engine. Executed once at startup (idempotent).
 SCHEMA_STATEMENTS: tuple[str, ...] = (
     """
     CREATE TABLE IF NOT EXISTS procurements (

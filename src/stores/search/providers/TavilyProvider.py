@@ -98,7 +98,6 @@ class TavilyProvider(SearchInterface):
 
         return self._map_results(payload, query=query, limit=max_results)
 
-    # ------------------------------------------------------------- internals
     def _client_instance(self) -> Any:
         if self._client is None:
             from tavily import TavilyClient

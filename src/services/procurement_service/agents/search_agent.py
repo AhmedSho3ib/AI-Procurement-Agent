@@ -1,9 +1,4 @@
-"""Agent 2 - Search Engine Agent (and its store-backed search tool).
-
-The tool is the *only* path from the agent to the search provider: the agent never
-talks to Tavily (or anything else) directly. Deterministic URL/score rules are
-applied inside the tool so the model receives pre-cleaned observations.
-"""
+"""Agent 2 - Search Engine Agent (and its store-backed search tool)."""
 
 from __future__ import annotations
 
@@ -35,14 +30,7 @@ def build_search_tool(
 
     @tool("search_products")
     def search_products(query: str) -> str:
-        """Search the web for products using a search engine.
-
-        Args:
-            query: A single search query, typically one of the suggested queries.
-
-        Returns:
-            JSON with a "results" list of validated search results.
-        """
+        """Search the web for products using a search engine."""
         raw_results = search_store.search(query, max_results=max_results)
         outcome = filter_search_results(
             raw_results,

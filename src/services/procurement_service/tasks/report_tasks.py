@@ -1,8 +1,4 @@
-"""Task 4 - author the procurement report content (structured output).
-
-The task returns structured content, not HTML. Rendering belongs to the
-reporting store, which is why the ``[TASK]`` prompt explicitly forbids HTML.
-"""
+"""Task 4 - author the procurement report content (structured output)."""
 
 from __future__ import annotations
 

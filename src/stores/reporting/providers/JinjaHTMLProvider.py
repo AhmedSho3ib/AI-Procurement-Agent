@@ -1,9 +1,4 @@
-"""Jinja2 report renderer.
-
-Templates live in ``templates/`` next to the repository root, never inside Python
-strings. HTML uses Bootstrap 5 exactly like the prototype, plus a small Chart.js
-bar chart of the extracted prices.
-"""
+"""Jinja2 report renderer."""
 
 from __future__ import annotations
 
@@ -28,11 +23,7 @@ _TEMPLATE_BY_FORMAT: dict[ReportFormat, str] = {
 
 
 def default_template_dir() -> Path:
-    """Return the repository ``templates/`` directory.
-
-    ``src/stores/reporting/providers/<this file>`` -> up four levels is the
-    repository root. This keeps the Docker image and local runs identical.
-    """
+    """Return the repository ``templates/`` directory."""
     return Path(__file__).resolve().parents[4] / "templates"
 
 

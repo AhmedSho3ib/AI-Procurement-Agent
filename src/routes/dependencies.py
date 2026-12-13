@@ -1,8 +1,4 @@
-"""FastAPI dependency wiring.
-
-Dependencies only *resolve* objects that the composition root already built. They
-never construct providers, run queries or contain business decisions.
-"""
+"""FastAPI dependency wiring."""
 
 from __future__ import annotations
 

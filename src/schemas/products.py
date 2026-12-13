@@ -1,15 +1,4 @@
-"""Product, specification and price data contracts.
-
-Two levels of product modelling are intentional:
-
-``ScrapedProduct``
-    What a scraping provider can actually observe on a product page. This is the
-    strict schema handed to ScrapeGraph.
-
-``Product``
-    The scraped product enriched with the extraction agent's ranking and notes,
-    i.e. what the procurement report is built from.
-"""
+"""Product, specification and price data contracts."""
 
 from __future__ import annotations
 
@@ -88,11 +77,7 @@ class Products(BaseModel):
 
 
 class PriceSummary(BaseModel):
-    """Deterministic price aggregation for the report's findings section.
-
-    Computed by the service (business rule) and passed to the reporting store so
-    that providers only ever render data.
-    """
+    """Deterministic price aggregation for the report's findings section."""
 
     product_count: int = Field(default=0, ge=0)
     currency: str | None = None

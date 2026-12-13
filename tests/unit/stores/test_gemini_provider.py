@@ -1,9 +1,4 @@
-"""Gemini provider adapter.
-
-No network access: the CrewAI LLM handle is replaced through the provider's
-client seam, so these tests cover configuration validation, message construction
-(prompt-injection guardrails) and error classification.
-"""
+"""Gemini provider adapter."""
 
 from __future__ import annotations
 

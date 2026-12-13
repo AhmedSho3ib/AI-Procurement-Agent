@@ -80,10 +80,9 @@ class TestJinjaHTMLProvider:
         self, jinja_report: JinjaHTMLProvider, report: ProcurementReport, context: ReportContext
     ) -> None:
         content = jinja_report.render(report, context).content
-        # Titles are HTML-escaped, so the apostrophe in "De'Longhi" is encoded.
         assert "Magnifica S Automatic Coffee Machine" in content
         assert "De&#39;Longhi" in content
-        assert "24,999.00" in content  # money filter
+        assert "24,999.00" in content
         assert "Best value for an office environment." in content
         assert "EGP" in content
 
@@ -97,7 +96,6 @@ class TestJinjaHTMLProvider:
     def test_escapes_html_from_untrusted_sources(
         self, jinja_report: JinjaHTMLProvider, report: ProcurementReport, context: ReportContext
     ) -> None:
-        # Product titles come from scraped pages: they must never inject markup.
         hostile = Product(
             page_url="https://www.amazon.eg/dp/B00400OMU0",
             product_title="<script>alert('xss')</script>",

@@ -1,10 +1,4 @@
-"""CrewAI workflow tests: wiring, output parsing and failure handling.
-
-The crew is built with real CrewAI objects (agents, tasks, tools) but the LLM
-handle is a mock, so no provider is contacted. ``kickoff`` is replaced with a fake
-so agent behaviour is not simulated - only the wiring and the result handling that
-this project owns.
-"""
+"""CrewAI workflow tests: wiring, output parsing and failure handling."""
 
 from __future__ import annotations
 
@@ -133,7 +127,7 @@ class TestCrewWiring:
         assert request_.company_name in query_description
         assert request_.websites[0] in query_description
         assert str(request_.max_queries) in query_description
-        assert "$" not in query_description  # every variable was substituted
+        assert "$" not in query_description
 
     def test_tasks_depend_on_previous_task_outputs(
         self, workflow: CrewAIProcurementWorkflow, request_: ProcurementRequest, settings: Settings
@@ -203,7 +197,7 @@ class TestCrewExecution:
 
         result = workflow.execute(request_)
 
-        assert result.queries == ["a", "b", "c"]  # the request asked for 3
+        assert result.queries == ["a", "b", "c"]
 
     def test_missing_structured_outputs_become_warnings_not_crashes(
         self, workflow: CrewAIProcurementWorkflow, request_: ProcurementRequest, monkeypatch: Any
@@ -297,7 +291,6 @@ class TestParseStructuredOutput:
 
         assert _extract_json_object('{"a": 1}') == '{"a": 1}'
         assert _extract_json_object('text {"a": 1} trailing') == '{"a": 1}'
-        # Malformed content is returned untouched so validation reports the real error.
         assert _extract_json_object("{oops") == "{oops"
 
 
@@ -348,6 +341,5 @@ class TestWorkflowFactory:
 
 
 def test_crew_output_json_is_serialisable() -> None:
-    # Guards against non-serialisable values slipping into metadata.
     payload = {"token_usage": None, "workflow": "crew"}
     assert json.loads(json.dumps(payload)) == payload

@@ -1,8 +1,4 @@
-"""Top level procurement request/response contracts.
-
-The public API surface is defined entirely by these models, which is why they
-carry no business logic: validation only, and only at the boundary.
-"""
+"""Top level procurement request/response contracts."""
 
 from __future__ import annotations
 
@@ -33,18 +29,7 @@ class ProcurementStatus(StrEnum):
 
 
 class ProcurementRequest(BaseModel):
-    """Input for a procurement research run.
-
-    Field names follow the original notebook inputs while staying close to the
-    API example in the project brief:
-
-    ``product``            -> ``product_name``
-    ``websites``           -> ``websites_list``
-    ``country``            -> ``country_name``
-    ``max_queries``        -> ``no_keywords``
-    ``score_threshold``    -> ``score_th``
-    ``top_n``              -> ``top_recommendations_no``
-    """
+    """Input for a procurement research run."""
 
     model_config = ConfigDict(str_strip_whitespace=True)
 
@@ -71,7 +56,6 @@ class ProcurementRequest(BaseModel):
         cleaned = [item.strip().lower() for item in value if item and item.strip()]
         if not cleaned:
             raise ValueError("websites must contain at least one non-empty entry")
-        # Preserve order while removing duplicates.
         return list(dict.fromkeys(cleaned))
 
     @field_validator("product", "country", "language", "company_name")
@@ -83,13 +67,7 @@ class ProcurementRequest(BaseModel):
 
 
 class WorkflowResult(BaseModel):
-    """Internal contract returned by a procurement workflow.
-
-    A workflow (CrewAI agents or the deterministic sequential executor) returns
-    *raw-ish* structured output; the service then applies deterministic
-    validation, filtering, deduplication and ranking rules before responding.
-    This is what keeps "LLM for reasoning, code for rules" enforceable.
-    """
+    """Internal contract returned by a procurement workflow."""
 
     queries: list[str] = Field(default_factory=list)
     search_results: list[SearchResult] = Field(default_factory=list)

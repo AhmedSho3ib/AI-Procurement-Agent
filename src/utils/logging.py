@@ -1,9 +1,4 @@
-"""Centralised logging configuration.
-
-The rest of the codebase only ever calls :func:`get_logger`; formatting, handlers
-and third-party log noise are controlled here so that observability concerns do
-not leak into routes, services or stores.
-"""
+"""Centralised logging configuration."""
 
 from __future__ import annotations
 
@@ -19,8 +14,6 @@ LogFormat = Literal["console", "json"]
 
 _CONFIGURED = False
 
-#: Attributes present on every :class:`logging.LogRecord`. Anything else that a
-#: caller attaches via ``extra=`` is treated as structured context.
 _RESERVED_ATTRS = frozenset(
     {
         "args",
@@ -49,7 +42,6 @@ _RESERVED_ATTRS = frozenset(
     }
 )
 
-#: Noisy third-party loggers downgraded unless debug logging is requested.
 _NOISY_LOGGERS = (
     "httpcore",
     "httpx",

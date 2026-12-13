@@ -1,15 +1,5 @@
 #!/usr/bin/env python
-"""End-to-end smoke test with mock providers.
-
-Requires **no API keys and no network access**. It exercises the real container,
-service, rules, report renderer and persistence layer, which makes it a useful
-pre-deploy check and a CI gate.
-
-Usage::
-
-    python scripts/smoke_test.py
-    python scripts/smoke_test.py --output-dir ai-agent-output --workflow sequential
-"""
+"""End-to-end smoke test with mock providers."""
 
 from __future__ import annotations
 
@@ -17,7 +7,6 @@ import argparse
 import sys
 from pathlib import Path
 
-# Allow ``python scripts/smoke_test.py`` from a fresh checkout.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.container import build_container

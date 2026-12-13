@@ -1,8 +1,4 @@
-"""URL validation rules.
-
-These are the guarantees the pipeline depends on: no matter what an LLM returns,
-only credible single-product URLs on the requested marketplaces get scraped.
-"""
+"""URL validation rules."""
 
 from __future__ import annotations
 

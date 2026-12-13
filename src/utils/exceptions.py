@@ -1,17 +1,4 @@
-"""Application-wide exception hierarchy.
-
-Every failure that can cross a layer boundary is expressed as an :class:`AppError`
-subclass so that the HTTP layer can translate it into a stable status code and the
-service layer can reason about *retryability* instead of catching ``Exception``.
-
-The hierarchy intentionally separates:
-
-* configuration problems (programmer/operator error, never retried),
-* invalid caller input (never retried),
-* transient external failures (bounded retries),
-* permanent external failures (never retried),
-* internal workflow failures (reported, logged with context).
-"""
+"""Application-wide exception hierarchy."""
 
 from __future__ import annotations
 
@@ -46,11 +33,8 @@ __all__ = [
 class AppError(Exception):
     """Base class for all deliberately raised application errors."""
 
-    #: Default HTTP status code used by the API error handler.
     http_status: int = 500
-    #: Stable machine readable error code exposed through the API.
     code: str = "internal_error"
-    #: Whether the operation can safely be retried without changing the input.
     retryable: bool = False
 
     def __init__(
@@ -65,9 +49,6 @@ class AppError(Exception):
         self.message = message
         merged: dict[str, Any] = dict(context or {})
         if provider:
-            # ``provider`` is a first-class, optional attribute so that any error
-            # can name the external system involved without repeating it in every
-            # context dict.
             merged.setdefault("provider", provider)
         self.context = merged
         if cause is not None:
@@ -203,11 +184,6 @@ def is_retryable(error: BaseException) -> bool:
     return isinstance(error, AppError) and error.retryable
 
 
-# --------------------------------------------------------------------------- #
-# Provider error classification + log sanitisation
-# --------------------------------------------------------------------------- #
-
-#: Credential shapes that must never reach a log line or an API response.
 _SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"AIza[0-9A-Za-z_\-]{10,}"),
     re.compile(r"AQ\.[0-9A-Za-z_\-\.]{10,}"),
@@ -258,16 +234,7 @@ def classify_provider_error(
     operation: str,
     context: Mapping[str, Any] | None = None,
 ) -> ExternalServiceError:
-    """Translate an SDK/HTTP exception into a typed, secret-free provider error.
-
-    The classification drives retry behaviour: authentication and malformed
-    responses are permanent (never retried), while rate limits, timeouts and
-    outages are transient (bounded retries by the stores layer).
-
-    This is what turns the prototype's opaque
-    ``Error code: 401 - unauthorized client`` failure into an actionable,
-    retry-safe, log-safe signal.
-    """
+    """Translate an SDK/HTTP exception into a typed, secret-free provider error."""
     if isinstance(error, ExternalServiceError):
         return error
 

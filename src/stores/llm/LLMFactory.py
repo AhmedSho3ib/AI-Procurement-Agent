@@ -1,9 +1,4 @@
-"""Factory resolving the configured LLM provider.
-
-This is the only place that knows how to translate configuration into a concrete
-:class:`LLMInterface`. Callers (services) depend on the interface, so swapping
-Gemini for another vendor is a registry entry, not a refactor.
-"""
+"""Factory resolving the configured LLM provider."""
 
 from __future__ import annotations
 

@@ -1,10 +1,4 @@
-"""Shared controller behaviour.
-
-Controllers are the orchestration seam between the delivery layer (routes) and
-the domain layer (services). They are deliberately thin and stateless: they hold
-their collaborators, delegate, and return response schemas. No business rules,
-no provider calls, no SQL.
-"""
+"""Shared controller behaviour."""
 
 from __future__ import annotations
 

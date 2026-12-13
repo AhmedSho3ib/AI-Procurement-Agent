@@ -1,18 +1,4 @@
-"""Command line interface.
-
-Runs exactly the same container, controller and service as the HTTP API - the CLI
-only replaces the transport. Use it to script procurement runs, generate reports
-locally, or smoke-test a provider configuration without starting a server.
-
-Examples::
-
-    procure --product "coffee machine for the office" \\
-            --websites "www.amazon.eg,www.jumia.com.eg,www.noon.com/egypt-en"
-
-    procure --product "office chair" --workflow sequential \\
-            --llm-provider mock --search-provider mock --scraper-provider mock \\
-            --format html --output chair-report.html --quiet
-"""
+"""Command line interface."""
 
 from __future__ import annotations
 
@@ -54,7 +40,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--score-threshold", type=float, default=0.10, help="Minimum search relevance score")
     parser.add_argument("--top-n", type=int, default=10, help="Number of products to keep")
 
-    # Execution overrides (default to .env / environment configuration).
     parser.add_argument("--workflow", choices=["crew", "sequential"], default=None)
     parser.add_argument("--llm-provider", choices=["gemini", "groq", "mock"], default=None)
     parser.add_argument("--search-provider", choices=["tavily", "mock"], default=None)

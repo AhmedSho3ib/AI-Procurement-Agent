@@ -1,20 +1,4 @@
-"""Optional, fail-safe observability integration (AgentOps).
-
-Design rules enforced here:
-
-1. **Optional** - disabled by default. Enabling telemetry must be an explicit
-   operator decision, never a hard requirement for the procurement workflow.
-2. **Fail-safe** - any failure while initialising or closing the observability
-   session is logged and swallowed. Observability must never take down a
-   business request.
-3. **Isolated** - this is the only module in the codebase that imports
-   ``agentops``. Routes, services and stores stay vendor neutral.
-4. **No duplicate exporters** - CrewAI ships its own OTLP exporter
-   (``CREWAI_TRACING_ENABLED``). When AgentOps is managed here, that exporter is
-   explicitly disabled so spans are not exported twice.
-5. **Never fake success** - when initialisation fails we report ``False`` and a
-   clear warning; we do not pretend telemetry is working.
-"""
+"""Optional, fail-safe observability integration (AgentOps)."""
 
 from __future__ import annotations
 
@@ -29,8 +13,6 @@ __all__ = ["ObservabilityManager"]
 
 logger = get_logger(__name__)
 
-#: AgentOps requires a UUID shaped API key; anything else is rejected by the
-#: auth endpoint with a 401 ``unauthorized_client_error``.
 _AGENTOPS_KEY_HINT = "AgentOps API keys are UUIDs (8-4-4-4-12 hex characters)."
 
 
@@ -43,7 +25,6 @@ class ObservabilityManager:
         self._started = False
         self._last_error: str | None = None
 
-    # ------------------------------------------------------------------ state
     @property
     def enabled(self) -> bool:
         return self._settings.agentops_enabled
@@ -66,7 +47,6 @@ class ObservabilityManager:
             "last_error": self._last_error,
         }
 
-    # -------------------------------------------------------------- lifecycle
     def start(self) -> bool:
         """Initialise the AgentOps session. Returns ``True`` on success."""
         self._last_error = None
@@ -84,15 +64,13 @@ class ObservabilityManager:
 
         key = api_key.get_secret_value().strip()
         if not _looks_like_uuid(key):
-            # Not fatal: the SDK also validates, but we surface the likely cause
-            # of a 401 before it happens.
             logger.warning(
                 "agentops_api_key_shape_suspicious",
                 extra={"hint": _AGENTOPS_KEY_HINT},
             )
 
         try:
-            import agentops  # imported lazily so the dependency stays optional
+            import agentops
 
             self._client = agentops
 
@@ -131,13 +109,8 @@ class ObservabilityManager:
         finally:
             self._started = False
 
-    # ----------------------------------------------------------------- helpers
     def _apply_tracing_environment(self) -> None:
-        """Prevent duplicate span export when this manager owns the session.
-
-        CrewAI's built-in exporter targets the same AgentOps OTLP endpoint, which
-        produced duplicated spans (and duplicated errors) in the prototype.
-        """
+        """Prevent duplicate span export when this manager owns the session."""
         if self.enabled:
             os.environ["CREWAI_TRACING_ENABLED"] = "false"
         else:

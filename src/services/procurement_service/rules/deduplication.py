@@ -1,10 +1,4 @@
-"""Deterministic deduplication rules.
-
-Marketplaces expose the same product under many URLs (tracking parameters,
-regional hosts, mobile variants, mirrors). Deduplication happens on a normalised
-URL and, when a marketplace-native identifier can be recognised, on that
-identifier too.
-"""
+"""Deterministic deduplication rules."""
 
 from __future__ import annotations
 
@@ -35,11 +29,7 @@ def search_result_identity(result: SearchResult) -> str:
 
 
 def product_identity(product: Product | ScrapedProduct) -> str:
-    """Stable identity for a product: native identifier when available, else URL.
-
-    The marketplace is included so the same ASIN on two different regional
-    Amazon storefronts is not collapsed into one offer.
-    """
+    """Stable identity for a product: native identifier when available, else URL."""
     url = product.product_url or product.page_url
     identifier = extract_product_identifier(url)
     domain = normalize_domain(url)
@@ -49,11 +39,7 @@ def product_identity(product: Product | ScrapedProduct) -> str:
 
 
 def deduplicate_search_results(results: Sequence[SearchResult]) -> list[SearchResult]:
-    """Keep the highest scoring result per normalised URL.
-
-    Input order is preserved for the surviving entries so that downstream
-    reporting stays stable and reproducible.
-    """
+    """Keep the highest scoring result per normalised URL."""
     best: dict[str, SearchResult] = {}
     order: list[str] = []
     for result in results:

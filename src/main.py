@@ -1,22 +1,12 @@
-"""FastAPI application factory, error handling and application lifespan.
-
-Responsibilities (and nothing else):
-
-* build the container,
-* register routers,
-* translate typed application errors into HTTP responses,
-* manage the startup/shutdown lifecycle,
-* add CORS when explicitly configured.
-
-There is no business logic here, no provider code and no SQL - exactly as the
-project architecture requires.
-
-Run it with the factory flag::
-
-    uvicorn src.main:create_app --factory --host 0.0.0.0 --port 8000
-"""
+"""FastAPI application factory, error handling and application lifespan."""
 
 from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+if __package__ in (None, ""):  # pragma: no cover - direct ``python src/main.py`` run
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import time
 from collections.abc import AsyncIterator
@@ -66,11 +56,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router)
     app.include_router(procurement.router, prefix=container.settings.api_prefix)
     return app
-
-
-# --------------------------------------------------------------------------- #
-# Middleware / error handling
-# --------------------------------------------------------------------------- #
 
 
 def _configure_cors(app: FastAPI, settings: Settings) -> None:

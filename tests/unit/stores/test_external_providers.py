@@ -1,8 +1,4 @@
-"""Tavily and ScrapeGraph provider adapters, tested against fake SDK clients.
-
-No network access and no credentials: the SDK client is replaced through the
-providers' documented client seam.
-"""
+"""Tavily and ScrapeGraph provider adapters, tested against fake SDK clients."""
 
 from __future__ import annotations
 
@@ -60,7 +56,7 @@ class FakeResult:
 
 def _tavily(fake: FakeTavilyClient) -> TavilyProvider:
     provider = TavilyProvider(api_key="tvly-test", max_retries=1)
-    provider._client = fake  # documented client seam used by tests
+    provider._client = fake
     return provider
 
 
@@ -138,8 +134,6 @@ class TestTavilyProvider:
         client = FakeTavilyClient(error=HttpError("nope"))
         with pytest.raises(SearchProviderError) as error:
             _tavily(client).search("q")
-        # The domain error wraps the classified provider error, which is what the
-        # retry policy and the API error handler act on.
         assert isinstance(error.value.__cause__, ProviderAuthError)
         assert error.value.context["status_code"] == 401
 

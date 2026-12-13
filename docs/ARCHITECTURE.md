@@ -126,7 +126,7 @@ Four external systems can be swapped without touching the business workflow:
 The factories translate configuration into instances:
 
 ```python
-search = SearchFactory.create(settings)      # SEARCH_PROVIDER=tavily|mock
+search = SearchFactory.create(settings)  # SEARCH_PROVIDER=tavily|mock
 ```
 
 Adding an `OpenAIProvider` is one enum value plus one `register()` call. No

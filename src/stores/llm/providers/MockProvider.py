@@ -1,12 +1,4 @@
-"""Deterministic LLM test double.
-
-Purpose: make the whole procurement workflow runnable end to end with **zero
-credentials and zero network calls** (unit tests, CI, `make smoke`). It is
-deliberately deterministic: identical input always yields identical output.
-
-The synthetic data produced here is sample data for development only. It is not
-business logic and never runs when a real provider is configured.
-"""
+"""Deterministic LLM test double."""
 
 from __future__ import annotations
 
@@ -24,7 +16,6 @@ from src.utils.exceptions import ProviderResponseError
 
 __all__ = ["MockProvider"]
 
-#: Structured outputs this double implements, keyed by response model name.
 _BUILDERS: dict[str, str] = {
     "SuggestedSearchQueries": "_build_suggested_search_queries",
     "Products": "_build_products",
@@ -55,7 +46,6 @@ class MockProvider(LLMInterface):
         return self._model
 
     def generate(self, prompt: str, *, system_prompt: str | None = None) -> str:
-        # The interface requires ``system_prompt``; the double has no system role.
         del system_prompt
         return f"[mock-llm] {prompt.strip()[:200]}"
 
@@ -67,7 +57,6 @@ class MockProvider(LLMInterface):
         system_prompt: str | None = None,
         context: Mapping[str, Any] | None = None,
     ) -> StructuredModel:
-        # Instructions and system prompt are irrelevant to a deterministic double.
         del prompt, system_prompt
         builder_name = _BUILDERS.get(response_model.__name__)
         builder = getattr(self, builder_name, None) if builder_name else None
@@ -86,12 +75,7 @@ class MockProvider(LLMInterface):
         return payload
 
     def as_agent_llm(self) -> Any:
-        """Return a CrewAI handle so crew wiring can be built without network calls.
-
-        The handle uses a placeholder key: it can be inspected and passed to agents,
-        but *invoking* it would fail. Use ``WORKFLOW=sequential`` with mock providers
-        for credential-free end-to-end runs.
-        """
+        """Return a CrewAI handle so crew wiring can be built without network calls."""
         try:
             from crewai import LLM
         except ImportError as error:  # pragma: no cover - crewai is a runtime dependency
@@ -100,7 +84,6 @@ class MockProvider(LLMInterface):
             raise ConfigurationError("crewai is required to build agent handles") from error
         return LLM(model="openai/gpt-4o-mini", api_key="mock-key-not-used", temperature=self._temperature)
 
-    # --------------------------------------------------------------- builders
     def _build_suggested_search_queries(self, context: Mapping[str, Any]) -> SuggestedSearchQueries:
         raw_request = context.get("request")
         request: Mapping[str, Any] = raw_request if isinstance(raw_request, Mapping) else {}
@@ -123,7 +106,6 @@ class MockProvider(LLMInterface):
         for item in raw_products:
             scraped.append(item if isinstance(item, ScrapedProduct) else ScrapedProduct.model_validate(item))
 
-        # Deterministic ordering: best "value for a price strategy" = cheapest first.
         ordered = sorted(
             (item for item in scraped if item.product_current_price > 0),
             key=lambda item: (item.product_current_price, item.page_url),

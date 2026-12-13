@@ -64,8 +64,6 @@ class TestFilterProducts:
         assert "invalid product URL" in joined
 
     def test_rejects_a_product_with_no_url_at_all(self, product: Product) -> None:
-        # ``model_construct`` bypasses schema validation to exercise the defensive
-        # branch that protects the pipeline from upstream contract violations.
         no_url = Product.model_construct(**{**product.model_dump(), "product_url": "", "page_url": ""})
         outcome = rules.filter_products([no_url])
         assert outcome.kept == []

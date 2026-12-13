@@ -24,19 +24,10 @@ def build_scraping_tool(scraper_store: ScraperInterface) -> Any:
 
     @tool("scrape_product_page")
     def scrape_product_page(page_url: str) -> str:
-        """Scrape a single ecommerce product page and return structured product data.
-
-        Args:
-            page_url: The absolute URL of a product detail page.
-
-        Returns:
-            JSON with the extracted product, or an "error" key when the page failed.
-        """
+        """Scrape a single ecommerce product page and return structured product data."""
         try:
             product = scraper_store.extract_product(page_url)
         except AppError as error:
-            # Partial failures are expected when scraping many pages: report them
-            # to the agent so it can continue with the remaining URLs.
             logger.warning(
                 "scraping_tool_failed",
                 extra={"url": page_url, "error": error.code},

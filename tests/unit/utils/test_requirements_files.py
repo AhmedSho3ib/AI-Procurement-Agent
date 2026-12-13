@@ -1,13 +1,4 @@
-"""Dependency declaration consistency.
-
-`pyproject.toml` is the source of truth; `requirements.txt` and
-`requirements-dev.txt` exist for environments that consume a requirements file
-directly. These tests fail if the three files drift apart, if a runtime pin
-violates the range declared in pyproject, or if the pins stop being exact.
-
-Without this guard the requirements files would silently rot - the classic way a
-"just add a requirements.txt" request turns into a broken deployment.
-"""
+"""Dependency declaration consistency."""
 
 from __future__ import annotations
 
@@ -100,7 +91,6 @@ class TestRuntimeRequirements:
         assert names == sorted(names)
 
     def test_declares_the_expected_providers(self) -> None:
-        # A regression guard: the store layer needs an SDK for every store.
         pins = _parse_pins(RUNTIME_REQUIREMENTS)
         assert {"crewai", "google-genai", "tavily-python", "scrapegraph-py", "jinja2"} <= set(pins)
 
@@ -137,5 +127,4 @@ class TestPyprojectConsistency:
         assert len(names) == len(set(names))
 
     def test_dev_extras_are_disjoint_from_runtime(self) -> None:
-        # A tool that ships at runtime must be a runtime dependency, not a dev extra.
         assert not set(_declared_dev_requirements()) & set(_declared_requirements())

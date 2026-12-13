@@ -1,19 +1,4 @@
-"""Deterministic, credential-free procurement workflow.
-
-Purpose
--------
-The production pipeline is agentic (``crew.py``), but production software also
-needs a path that is *fast, free, offline and reproducible*:
-
-* CI and the test suite must run without API keys,
-* a developer must be able to exercise the API, the report renderer and the
-  persistence layer without spending tokens,
-* when agents are unavailable the product should still degrade gracefully.
-
-This executor runs the same four steps via the same stores, schemas, prompts and
-rules. The only difference is *who drives them*: code instead of an LLM
-boardroom. It is a reliability feature, not a second product.
-"""
+"""Deterministic, credential-free procurement workflow."""
 
 from __future__ import annotations
 
@@ -89,7 +74,6 @@ class SequentialProcurementWorkflow(ProcurementWorkflow):
             "scraper": self._scraper_store.describe(),
         }
 
-    # ------------------------------------------------------------------ execute
     def execute(self, request: ProcurementRequest) -> WorkflowResult:
         context = WorkflowContext.from_request(request, self._settings)
         warnings = list(context.warnings)
@@ -116,7 +100,6 @@ class SequentialProcurementWorkflow(ProcurementWorkflow):
             },
         )
 
-    # -------------------------------------------------------------------- steps
     def _generate_queries(self, context: WorkflowContext) -> list[str]:
         sections = self._prompts.render("query_agent", **context.prompt_variables)
         try:
@@ -244,11 +227,7 @@ class SequentialProcurementWorkflow(ProcurementWorkflow):
 
 
 def _fallback_products(scraped: list[ScrapedProduct]) -> list[Product]:
-    """Last-resort ranking when the LLM ranking call fails.
-
-    Deterministic and clearly flagged in the run warnings: products stay usable
-    for the price comparison while the model recovers.
-    """
+    """Last-resort ranking when the LLM ranking call fails."""
     ordered = sorted(scraped, key=lambda item: item.product_current_price)
     total = len(ordered)
     products: list[Product] = []

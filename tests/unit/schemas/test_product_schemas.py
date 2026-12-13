@@ -21,8 +21,6 @@ class TestSearchSchemas:
             SearchResult(url="")
 
     def test_accepts_malformed_url_strings_for_rule_level_filtering(self) -> None:
-        # URL quality is a deterministic business rule, not a schema concern, so
-        # syntactically odd URLs must still deserialise.
         result = SearchResult(url="not a url at all", title="Broken", score=0.5)
         assert result.url == "not a url at all"
 

@@ -1,9 +1,4 @@
-"""The search provider contract.
-
-Providers return *raw* results only. Determining whether a URL is a valid,
-single-product page is a deterministic business rule and therefore lives in
-``src.services.procurement_service.rules``, never here.
-"""
+"""The search provider contract."""
 
 from __future__ import annotations
 
@@ -23,13 +18,7 @@ class SearchInterface(ABC):
 
     @abstractmethod
     def search(self, query: str, *, max_results: int = 10) -> list[SearchResult]:
-        """Execute ``query`` and return at most ``max_results`` results.
-
-        Raises:
-            ProviderAuthError: credential rejected (permanent).
-            ProviderRateLimitError | ProviderTimeoutError | ProviderUnavailableError: transient.
-            ProviderResponseError: malformed provider payload (permanent).
-        """
+        """Execute ``query`` and return at most ``max_results`` results."""
 
     def describe(self) -> dict[str, Any]:
         """Secret-free provider information for health checks and traces."""

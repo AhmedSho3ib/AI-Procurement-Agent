@@ -1,32 +1,5 @@
 #!/usr/bin/env python
-"""Provider credential and configuration doctor.
-
-Exists because of a real failure: the prototype's logs were full of
-
-    Error in span Search Queries Recommendation Agent.agent: Error code: 401 -
-    {'error': {'message': 'unauthorized client detected, contact support ...'},
-     'message': 'UNAUTHENTICATED', 'success': False,
-     'type': 'unauthorized_client_error'}
-
-Investigation findings encoded in this script:
-
-* The AgentOps key itself was **valid** (``/v3/auth/token`` returns HTTP 200), so
-  the 401 was not an AgentOps API-key problem.
-* The error body is an OpenAI-SDK style ``Error code: <status> - <json>`` message
-  raised *inside an agent span*, i.e. an upstream LLM/relay endpoint rejected the
-  credential - not application code and not the telemetry exporter.
-* The prototype also enabled CrewAI's own OTLP exporter (``CREWAI_TRACING_ENABLED``)
-  while AgentOps was managed manually, which duplicated spans and errors.
-
-This script reports, for every configured provider, whether it is usable, and with
-``--network`` performs live credential checks (nothing is ever printed except
-status information - secrets stay redacted).
-
-Usage::
-
-    python scripts/check_providers.py                 # offline configuration report
-    python scripts/check_providers.py --network       # also verify credentials live
-"""
+"""Provider credential and configuration doctor."""
 
 from __future__ import annotations
 
@@ -123,7 +96,6 @@ def check_groq(settings: Settings, *, network: bool) -> list[str]:
         "https://api.groq.com/openai/v1/models",
         headers={
             "Authorization": f"Bearer {settings.groq_api_key.get_secret_value()}",
-            # Groq's CDN rejects urllib's default User-Agent with 403.
             "User-Agent": "ai-procurement-agent/check-providers",
         },
     )

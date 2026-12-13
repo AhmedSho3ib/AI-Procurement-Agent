@@ -1,5 +1,3 @@
-# Local/dev orchestration for the procurement API.
-# Only one service is needed: a modular monolith, not a distributed platform.
 services:
   api:
     build:

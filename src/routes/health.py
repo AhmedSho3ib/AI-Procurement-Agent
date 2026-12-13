@@ -17,12 +17,7 @@ router = APIRouter(tags=["health"])
 
 @router.get("/health", summary="Liveness and configuration probe")
 def health(container: Annotated[AppContainer, Depends(get_container)]) -> dict[str, Any]:
-    """Return application status and the *non-secret* effective configuration.
-
-    Deliberately does not call any external provider: a health check that depends
-    on a third party turns their outage into your outage. Provider credentials are
-    reported as booleans only.
-    """
+    """Return application status and the *non-secret* effective configuration."""
     settings = container.settings
     return {
         "status": "ok",

@@ -1,18 +1,4 @@
-"""Workflow contract shared by every procurement orchestration strategy.
-
-Two strategies implement it:
-
-``CrewAIProcurementWorkflow`` (``crew.py``)
-    The production path: four CrewAI agents collaborating sequentially.
-
-``SequentialProcurementWorkflow`` (``sequential.py``)
-    A deterministic, credential-free executor that runs the same steps through the
-    same stores and rules. Used for CI, local development and tests.
-
-Both return the same :class:`WorkflowResult`, so the service, controller and API
-cannot tell which one ran. That is what makes the workflow swappable and the
-service testable without API keys.
-"""
+"""Workflow contract shared by every procurement orchestration strategy."""
 
 from __future__ import annotations
 
@@ -39,8 +25,6 @@ __all__ = [
 ]
 logger = get_logger(__name__)
 
-#: Step artifacts written by the workflows, mirroring the prototype's
-#: ``ai-agent-output/step_*.json`` files.
 ARTIFACT_FILES: dict[str, str] = {
     "queries": "step_1_suggested_search_queries.json",
     "search": "step_2_search_results.json",
@@ -54,7 +38,6 @@ StructuredModelT = TypeVar("StructuredModelT", bound=BaseModel)
 class ProcurementWorkflow(ABC):
     """A strategy for executing the procurement research pipeline."""
 
-    #: Stable identifier reported in API metadata and logs.
     name: str = "workflow"
 
     @abstractmethod
@@ -134,13 +117,7 @@ def parse_structured_output(
     *,
     step: str,
 ) -> StructuredModelT | None:
-    """Best-effort extraction of a validated model from a CrewAI task output.
-
-    CrewAI can hand back a pydantic instance, a dict or a JSON string depending on
-    the model, the provider and whether conversion succeeded. Rather than trusting
-    one shape we try all of them and record a warning when none works, so a single
-    formatting slip cannot abort an otherwise successful run.
-    """
+    """Best-effort extraction of a validated model from a CrewAI task output."""
     if raw_output is None:
         logger.warning("workflow_step_missing_output", extra={"step": step})
         return None

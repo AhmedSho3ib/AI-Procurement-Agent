@@ -14,13 +14,7 @@ logger = get_logger(__name__)
 
 
 class ProcurementController(BaseController):
-    """Stateless coordinator for procurement operations.
-
-    It exists so that the HTTP layer never talks to the domain layer directly:
-    the route validates a schema and calls this controller, which delegates to the
-    service. Adding request logging, metering or a caching decorator later happens
-    in one place, without touching routes or services.
-    """
+    """Stateless coordinator for procurement operations."""
 
     def __init__(self, service: ProcurementService, settings: Settings) -> None:
         super().__init__(settings)

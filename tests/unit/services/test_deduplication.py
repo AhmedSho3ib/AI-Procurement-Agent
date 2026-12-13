@@ -45,9 +45,7 @@ class TestSearchResultDeduplication:
         ]
         deduplicated = rules.deduplicate_search_results(results)
         assert len(deduplicated) == 2
-        # The survivor keeps the position of the first occurrence...
         assert deduplicated[0].url == "https://www.jumia.com.eg/a-1.html?ref=x"
-        # ...and carries the best score seen for that identity.
         assert deduplicated[0].score == 0.6
 
     def test_prototype_results_are_unchanged_by_deduplication(

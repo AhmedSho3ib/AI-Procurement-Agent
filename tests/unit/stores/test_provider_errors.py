@@ -1,9 +1,4 @@
-"""Provider error classification, secret redaction and bounded retry behaviour.
-
-This is the code that converts an opaque SDK failure (for example the prototype's
-``Error code: 401 - unauthorized client``) into an actionable, retry-safe,
-secret-free typed error.
-"""
+"""Provider error classification, secret redaction and bounded retry behaviour."""
 
 from __future__ import annotations
 

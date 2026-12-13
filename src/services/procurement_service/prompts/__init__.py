@@ -1,21 +1,4 @@
-"""Prompt library: agent personas and task instructions loaded from Markdown.
-
-Every agent has exactly one prompt file under this package. Prompt files contain
-``[SECTION]`` blocks so a single file fully describes an agent *and* its task,
-which keeps the persona and the instructions for a role next to each other and
-reviewable in pull requests.
-
-Example::
-
-    [ROLE]
-    Search Engine Agent
-
-    [TASK]
-    Search for $product on $websites.
-
-Variables use ``$name`` syntax (``string.Template``) rather than ``{name}`` so
-prompts can contain literal JSON braces without escaping.
-"""
+"""Prompt library: agent personas and task instructions loaded from Markdown."""
 
 from __future__ import annotations
 
@@ -49,13 +32,7 @@ class PromptSections:
     expected_output: str = ""
 
     def render(self, **variables: object) -> PromptSections:
-        """Substitute ``$variables`` in every section.
-
-        Raises:
-            ConfigurationError: when the prompt references a variable the caller
-                did not supply. Failing loudly here is far cheaper than debugging
-                a ``$product`` literal inside an LLM prompt.
-        """
+        """Substitute ``$variables`` in every section."""
         return PromptSections(
             name=self.name,
             role=_substitute(self.role, variables, self.name, "ROLE"),

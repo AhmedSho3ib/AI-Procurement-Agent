@@ -1,9 +1,4 @@
-"""Report data contracts.
-
-The LLM produces :class:`ProcurementReport` (content only). The reporting store
-renders that content against :class:`ReportContext` into a
-:class:`RenderedReport`. Presentation never lives inside the agents.
-"""
+"""Report data contracts."""
 
 from __future__ import annotations
 
@@ -26,11 +21,7 @@ class ReportFormat(StrEnum):
 
 
 class ProcurementReport(BaseModel):
-    """The eight procurement report sections requested by the prototype.
-
-    Section order mirrors the original brief: Executive Summary, Introduction,
-    Methodology, Findings, Analysis, Recommendations, Conclusion, Appendices.
-    """
+    """The eight procurement report sections requested by the prototype."""
 
     model_config = ConfigDict(str_strip_whitespace=True)
 
@@ -46,11 +37,7 @@ class ProcurementReport(BaseModel):
 
 
 class ReportContext(BaseModel):
-    """Deterministic context supplied to a renderer.
-
-    Everything a template needs that is *not* LLM prose. The service fills this
-    in so renderers stay free of business logic.
-    """
+    """Deterministic context supplied to a renderer."""
 
     model_config = ConfigDict(str_strip_whitespace=True)
 

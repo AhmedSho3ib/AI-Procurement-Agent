@@ -1,7 +1,4 @@
-"""Agent 1 - Search Queries Recommendation Agent.
-
-Persona and instructions are defined in ``prompts/query_agent.md``.
-"""
+"""Agent 1 - Search Queries Recommendation Agent."""
 
 from __future__ import annotations
 
@@ -23,18 +20,7 @@ def build_query_agent(
     verbose: bool = False,
     options: Mapping[str, Any] | None = None,
 ) -> Any:
-    """Create the search queries recommendation agent.
-
-    Args:
-        llm_handle: Provider native handle obtained from ``LLMInterface.as_agent_llm()``.
-        variables: Values injected into the prompt file.
-        prompts: Prompt library override (used by tests).
-        verbose: CrewAI verbose flag.
-        options: Extra CrewAI agent options (execution limits, retry limits...).
-
-    Returns:
-        A configured ``crewai.Agent``.
-    """
+    """Create the search queries recommendation agent."""
     from crewai import Agent
 
     library = prompts or get_prompt_library()

@@ -1,9 +1,4 @@
-"""Retry helper with explicit, bounded policies.
-
-Used by the stores layer only. The policy distinguishes transient provider
-failures (retried) from permanent ones such as authentication problems, invalid
-responses or validation errors (never retried).
-"""
+"""Retry helper with explicit, bounded policies."""
 
 from __future__ import annotations
 
@@ -19,7 +14,6 @@ logger = get_logger(__name__)
 
 T = TypeVar("T")
 
-#: Network level exceptions that are always worth a bounded retry.
 TRANSIENT_EXCEPTIONS: tuple[type[BaseException], ...]
 try:  # pragma: no cover - httpx is a hard dependency, defensive nonetheless
     import httpx
@@ -30,12 +24,7 @@ except Exception:  # noqa: BLE001 - optional import fallback, never fatal
 
 
 class RetryPolicy:
-    """Immutable retry configuration.
-
-    ``attempts`` counts the initial call, so ``attempts=3`` means at most two
-    retries. Retries are never infinite and validation/permanent errors are
-    excluded by default.
-    """
+    """Immutable retry configuration."""
 
     __slots__ = ("attempts", "backoff_seconds", "retry_on")
 
@@ -67,17 +56,7 @@ def run_with_retry(
     description: str,
     sleep: Callable[[float], None] | None = None,
 ) -> T:
-    """Execute ``operation`` honouring ``policy``.
-
-    Args:
-        operation: Zero-argument callable performing the provider call.
-        policy: Bounded retry configuration.
-        description: Human readable label used in logs (never contains secrets).
-        sleep: Injectable sleeper so tests do not need real delays.
-
-    Raises:
-        BaseException: The last error when it is permanent or retries are exhausted.
-    """
+    """Execute ``operation`` honouring ``policy``."""
     waiter = sleep or _default_sleep
     last_error: BaseException | None = None
 
@@ -107,7 +86,6 @@ def run_with_retry(
             )
             waiter(delay)
 
-    # Unreachable: the loop either returns or raises.
     assert last_error is not None  # pragma: no cover - defensive
     raise last_error  # pragma: no cover - defensive
 

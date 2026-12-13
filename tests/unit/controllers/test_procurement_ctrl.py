@@ -91,7 +91,6 @@ class TestProcurementController:
         assert controller.settings is settings
 
     def test_controller_has_no_provider_imports(self) -> None:
-        # A structural guard: the controller must not reach into stores or SQL.
         import inspect
 
         module = inspect.getmodule(ProcurementController)

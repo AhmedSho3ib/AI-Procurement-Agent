@@ -1,9 +1,4 @@
-"""Procurement API endpoints.
-
-The route layer does exactly four things: declare the HTTP contract, validate the
-request schema, delegate to the controller, and return the response. Any logic
-beyond that belongs further down the stack.
-"""
+"""Procurement API endpoints."""
 
 from __future__ import annotations
 

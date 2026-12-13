@@ -69,7 +69,6 @@ def test_incomplete_prompt_file_is_rejected(tmp_path) -> None:  # type: ignore[n
 
 
 def test_literal_json_braces_are_preserved(prompt_library: PromptLibrary) -> None:
-    # Prompts use $variables precisely so JSON braces need no escaping.
     sections = prompt_library.render(
         "report_agent",
         company_name="Rankyx",

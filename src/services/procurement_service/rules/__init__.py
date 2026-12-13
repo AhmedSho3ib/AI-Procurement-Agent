@@ -1,9 +1,4 @@
-"""Deterministic business rules.
-
-The rule of thumb for this package: if a decision can be made with code, it is
-made here and not by a language model. These functions are pure, fast, fully
-testable and never call an external system.
-"""
+"""Deterministic business rules."""
 
 from src.services.procurement_service.rules.deduplication import (
     deduplicate_products,

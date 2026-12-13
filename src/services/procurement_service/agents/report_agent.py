@@ -1,8 +1,4 @@
-"""Agent 4 - Procurement Report Author Agent.
-
-The agent produces *content* (:class:`~src.schemas.reports.ProcurementReport`).
-Presentation is owned by the reporting store and ``templates/``.
-"""
+"""Agent 4 - Procurement Report Author Agent."""
 
 from __future__ import annotations
 

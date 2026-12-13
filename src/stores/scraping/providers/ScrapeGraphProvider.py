@@ -91,7 +91,6 @@ class ScrapeGraphProvider(ScraperInterface):
 
         return self._map_result(result, url=url)
 
-    # ------------------------------------------------------------- internals
     def _client_instance(self) -> Any:
         if self._client is None:
             from scrapegraph_py import ScrapeGraphAI
@@ -124,7 +123,6 @@ class ScrapeGraphProvider(ScraperInterface):
                 context={"url": url, "payload_type": type(json_data).__name__},
             )
 
-        # Trust the page URL we asked for over whatever the page reports.
         payload = dict(json_data)
         payload["page_url"] = url
         payload.setdefault("product_url", url)

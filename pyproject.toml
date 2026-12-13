@@ -28,13 +28,10 @@ dependencies = [
     "python-dotenv>=1.0,<2.0",
     "jinja2>=3.1,<4.0",
     "httpx>=0.27,<1.0",
-    # AI orchestration + model provider
     "crewai>=1.15,<2.0",
     "google-genai>=1.0,<3.0",
-    # External system SDKs used by the stores layer
     "tavily-python>=0.5,<1.0",
     "scrapegraph-py>=2.0,<3.0",
-    # Observability (optional at runtime, isolated in utils/observability.py)
     "agentops>=0.4,<1.0",
 ]
 
@@ -80,26 +77,15 @@ exclude = [".git", "__pycache__"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "RET", "ARG", "PTH", "RUF", "BLE"]
-ignore = ["B008"]  # FastAPI Depends() in defaults is idiomatic
+ignore = ["B008"]
 
 [tool.ruff.lint.per-file-ignores]
-# Long lines in tests are usually data rows and parametrised expectations; the
-# 110 character budget is enforced for application code, not for test data.
 "tests/**" = ["ARG001", "ARG002", "S101", "E501"]
-# The project architecture mandates PascalCase state files such as
-# controllers/BaseController.py and stores/llm/LLMFactory.py. The architecture
-# standard wins over the naming lint.
 "src/controllers/BaseController.py" = ["N999"]
 "src/stores/**" = ["N999"]
-# Provider builders share one callable signature; unused parameters are required
-# for a uniform registry.
 "src/stores/**/*Factory.py" = ["ARG001", "ARG002"]
 
 [tool.mypy]
-# Runtime floor is Python 3.11 (see requires-python); ruff's py311 target enforces
-# that our own source stays 3.11-compatible. mypy analysis runs with 3.12 because
-# several third-party stubs in the dependency tree use 3.12-only syntax, which a
-# 3.11 analysis cannot even parse.
 python_version = "3.12"
 mypy_path = "."
 packages = ["src"]
@@ -108,10 +94,6 @@ warn_unused_ignores = false
 disable_error_code = ["import-untyped"]
 ignore_missing_imports = true
 
-# Third-party SDKs are treated as opaque: we only care about the types of our own
-# seams (interfaces, schemas). Some of these packages ship syntax that is newer
-# than our minimum supported Python, so their contents must not be type-checked by
-# our toolchain ("silent" keeps their public types while suppressing their errors).
 [[tool.mypy.overrides]]
 module = [
     "agentops.*",
@@ -122,8 +104,6 @@ module = [
 ]
 follow_imports = "silent"
 
-# These packages ship sources or stubs that only parse on Python >= 3.12, so their
-# contents must not be parsed at all when type-checking against our 3.11 floor.
 [[tool.mypy.overrides]]
 module = ["numpy.*", "scrapegraph_py.*"]
 follow_imports = "skip"
