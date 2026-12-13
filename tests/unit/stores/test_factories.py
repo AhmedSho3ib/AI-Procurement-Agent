@@ -11,6 +11,7 @@ from pydantic import ValidationError
 
 from src.stores.llm import LLMFactory, LLMProvider
 from src.stores.llm.providers.GeminiProvider import GeminiProvider
+from src.stores.llm.providers.GroqProvider import GroqProvider
 from src.stores.llm.providers.MockProvider import MockProvider as MockLLMProvider
 from src.stores.reporting import ReportFactory, ReportProvider
 from src.stores.reporting.providers.JinjaHTMLProvider import JinjaHTMLProvider
@@ -39,6 +40,13 @@ class TestLLMFactory:
         assert isinstance(provider, GeminiProvider)
         assert provider.model_name == "gemini-2.0-flash"
 
+    def test_creates_groq_when_configured_with_a_key(self) -> None:
+        provider = LLMFactory.create(
+            make_settings(llm_provider="groq", groq_api_key="test-key", groq_model="openai/gpt-oss-20b")
+        )
+        assert isinstance(provider, GroqProvider)
+        assert provider.model_name == "openai/gpt-oss-20b"
+
     def test_explicit_provider_argument_overrides_settings(self) -> None:
         # gemini without a key must fail, which proves the argument took effect.
         with pytest.raises(ConfigurationError):
@@ -50,7 +58,7 @@ class TestLLMFactory:
         assert "supported" in error.value.context
 
     def test_providers_are_discoverable(self) -> None:
-        assert LLMFactory.supported_providers() == ["gemini", "mock"]
+        assert LLMFactory.supported_providers() == ["gemini", "groq", "mock"]
 
 
 class TestSearchFactory:
@@ -119,7 +127,7 @@ class TestProviderNameConsistency:
     @pytest.mark.parametrize(
         ("enum", "expected"),
         [
-            (LLMProvider, {"gemini", "mock"}),
+            (LLMProvider, {"gemini", "groq", "mock"}),
             (SearchProvider, {"tavily", "mock"}),
             (ScraperProvider, {"scrapegraph", "mock"}),
             (ReportProvider, {"jinja", "mock"}),
@@ -130,12 +138,15 @@ class TestProviderNameConsistency:
 
     def test_settings_accept_every_registered_llm_provider(self) -> None:
         for provider in LLMProvider:
-            credentials = {"google_api_key": "test-key"} if provider is LLMProvider.GEMINI else {}
+            credentials = {
+                LLMProvider.GEMINI: {"google_api_key": "test-key"},
+                LLMProvider.GROQ: {"groq_api_key": "test-key"},
+            }.get(provider, {})
             assert make_settings(llm_provider=provider.value, **credentials).llm_provider == provider.value
 
     def test_settings_require_credentials_for_real_providers(self) -> None:
         with pytest.raises(ValidationError):
-            make_settings(llm_provider="gemini")
+            make_settings(llm_provider="groq")
 
     def test_settings_reject_an_unregistered_llm_provider(self) -> None:
         with pytest.raises(ValidationError):

@@ -10,7 +10,7 @@ Two deliberate design decisions
    prefix (``APP_PORT``, ``APP_DEBUG``, ``APP_ENVIRONMENT``). Ambient variables
    such as a stray ``DEBUG`` or ``PORT`` in a host environment must not silently
    reconfigure the service - a collision that this project hit in practice.
-2. **Canonical provider credentials.** ``GOOGLE_API_KEY``, ``TVLY_API_KEY``,
+2. **Canonical provider credentials.** ``GROQ_API_KEY``, ``GOOGLE_API_KEY``, ``TVLY_API_KEY``,
    ``SCRAPEGRAPH_API_KEY`` and friends keep their canonical, unprefixed names so
    that existing provider tooling and the original ``.env`` keep working.
 
@@ -47,7 +47,7 @@ LogFormat = Literal["console", "json"]
 # Provider names intentionally mirror the enums in ``src.stores.*``. They are
 # declared as literals here so that ``utils`` never imports ``stores`` (which
 # would invert the dependency direction); a test asserts the two stay in sync.
-LLMProviderName = Literal["gemini", "mock"]
+LLMProviderName = Literal["gemini", "groq", "mock"]
 SearchProviderName = Literal["tavily", "mock"]
 ScraperProviderName = Literal["scrapegraph", "mock"]
 ReportProviderName = Literal["jinja", "mock"]
@@ -70,8 +70,13 @@ class Settings(BaseSettings):
     )
 
     # --- Application -------------------------------------------------------
-    app_name: str = "AI Procurement Agent"
-    app_version: str = "1.0.0"
+    # ``app_*`` fields would otherwise resolve to ``APP_APP_*``; alias to ``APP_*``.
+    app_name: str = Field(default="AI Procurement Agent", validation_alias=AliasChoices("APP_NAME"))
+    app_description: str = Field(
+        default="An AI agent that can help you with procurement tasks.",
+        validation_alias=AliasChoices("APP_DESCRIPTION"),
+    )
+    app_version: str = Field(default="1.0.0", validation_alias=AliasChoices("APP_VERSION"))
     environment: Environment = "local"
     debug: bool = False
     host: str = "0.0.0.0"
@@ -84,7 +89,7 @@ class Settings(BaseSettings):
     log_format: LogFormat = "console"
 
     # --- Provider selection -------------------------------------------------
-    llm_provider: LLMProviderName = "gemini"
+    llm_provider: LLMProviderName = "groq"
     search_provider: SearchProviderName = "tavily"
     scraper_provider: ScraperProviderName = "scrapegraph"
     report_provider: ReportProviderName = "jinja"
@@ -98,6 +103,14 @@ class Settings(BaseSettings):
     google_model: str = Field(
         default="gemini-2.0-flash",
         validation_alias=AliasChoices("GOOGLE_MODEL", "APP_GOOGLE_MODEL"),
+    )
+    groq_api_key: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices("GROQ_API_KEY", "APP_GROQ_API_KEY"),
+    )
+    groq_model: str = Field(
+        default="openai/gpt-oss-20b",
+        validation_alias=AliasChoices("GROQ_MODEL", "APP_GROQ_MODEL"),
     )
     llm_temperature: float = Field(default=0.0, ge=0.0, le=2.0)
 
@@ -122,7 +135,10 @@ class Settings(BaseSettings):
     )
     agentops_skip_auto_end_session: bool = True
     agentops_default_tags: str = "crewai,procurement"
-    crewai_tracing_enabled: bool = False
+    crewai_tracing_enabled: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("CREWAI_TRACING_ENABLED", "APP_CREWAI_TRACING_ENABLED"),
+    )
 
     # --- Reliability --------------------------------------------------------
     request_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
@@ -156,6 +172,8 @@ class Settings(BaseSettings):
         is surfaced at startup rather than during the first request. Mock providers
         never require credentials.
         """
+        if self.llm_provider == "groq" and not self._has_secret(self.groq_api_key):
+            raise ValueError("LLM_PROVIDER=groq requires GROQ_API_KEY to be set")
         if self.llm_provider == "gemini" and not self._has_secret(self.google_api_key):
             raise ValueError("LLM_PROVIDER=gemini requires GOOGLE_API_KEY to be set")
         if self.search_provider == "tavily" and not self._has_secret(self.tvly_api_key):
@@ -165,6 +183,13 @@ class Settings(BaseSettings):
         if self.agentops_enabled and not self._has_secret(self.agentops_api_key):
             raise ValueError("AGENTOPS_ENABLED=true requires AGENTOPS_API_KEY to be set")
         return self
+
+    def _active_model(self) -> str:
+        if self.llm_provider == "groq":
+            return self.groq_model
+        if self.llm_provider == "gemini":
+            return self.google_model
+        return self.llm_provider
 
     @staticmethod
     def _has_secret(value: SecretStr | None) -> bool:
@@ -206,10 +231,11 @@ class Settings(BaseSettings):
                 "report": self.report_provider,
             },
             "workflow": self.workflow,
-            "model": self.google_model if self.llm_provider == "gemini" else self.llm_provider,
+            "model": self._active_model(),
             "persistence_backend": self.persistence_backend,
             "agentops_enabled": self.agentops_enabled,
             "credentials_configured": {
+                "groq": self._has_secret(self.groq_api_key),
                 "google": self._has_secret(self.google_api_key),
                 "tavily": self._has_secret(self.tvly_api_key),
                 "scrapegraph": self._has_secret(self.scrapegraph_api_key),

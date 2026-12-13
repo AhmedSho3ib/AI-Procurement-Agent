@@ -97,7 +97,7 @@ flowchart TD
 
     ST1 --> EXT1[Tavily / Mock]
     ST2 --> EXT2[ScrapeGraph / Mock]
-    ST3 --> EXT3[Gemini / Mock]
+    ST3 --> EXT3[Groq / Gemini / Mock]
     ST4 --> EXT4[Jinja2 / Mock]
 
     A4 --> TPL[templates/*.html]
@@ -169,7 +169,7 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full rationale.
 | Concern | Technology |
 | --- | --- |
 | Agent orchestration | CrewAI 1.15 |
-| Model provider | Google Gemini (native, via CrewAI) |
+| Model provider | Groq (`openai/gpt-oss-20b`, OpenAI-compatible API via CrewAI); Google Gemini also supported |
 | Search | Tavily |
 | Scraping | ScrapeGraphAI |
 | API | FastAPI + Uvicorn |
@@ -233,14 +233,14 @@ Naming convention:
   Namespaced on purpose: an ambient `DEBUG` or `PORT` in a host environment must not
   silently reconfigure the service. This project hit exactly that collision during
   development.
-* canonical names — `GOOGLE_API_KEY`, `GOOGLE_MODEL`, `TVLY_API_KEY`,
-  `SCRAPEGRAPH_API_KEY`, `AGENTOPS_API_KEY`.
+* canonical names — `GROQ_API_KEY`, `GROQ_MODEL`, `GOOGLE_API_KEY`, `GOOGLE_MODEL`, `TVLY_API_KEY`,
+  `SCRAPEGRAPH_API_KEY`, `AGENTOPS_API_KEY`, `CREWAI_TRACING_ENABLED`.
 
 Selection and reliability:
 
 | Variable | Values | Default | Purpose |
 | --- | --- | --- | --- |
-| `APP_LLM_PROVIDER` | `gemini`, `mock` | `gemini` | LLM provider |
+| `APP_LLM_PROVIDER` | `groq`, `gemini`, `mock` | `groq` | LLM provider |
 | `APP_SEARCH_PROVIDER` | `tavily`, `mock` | `tavily` | Search provider |
 | `APP_SCRAPER_PROVIDER` | `scrapegraph`, `mock` | `scrapegraph` | Scraping provider |
 | `APP_REPORT_PROVIDER` | `jinja`, `mock` | `jinja` | Report renderer |
@@ -414,7 +414,7 @@ What is covered:
 * **Crew** — four agents, four tasks, structured output models, tool wiring, prompt
   rendering, task context, output parsing and provider-error classification.
 * **Stores** — factories and provider swapping, mock determinism, Tavily/ScrapeGraph
-  adapters against fake SDK clients, Gemini configuration and error handling, report
+  adapters against fake SDK clients, Groq/Gemini configuration and error handling, report
   rendering (HTML/Markdown/JSON, escaping, failures), retry policy, secret redaction.
 * **API** — health, full request/response contract, validation, error translation,
   CORS, lifespan.

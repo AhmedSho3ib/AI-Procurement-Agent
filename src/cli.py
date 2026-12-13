@@ -56,7 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # Execution overrides (default to .env / environment configuration).
     parser.add_argument("--workflow", choices=["crew", "sequential"], default=None)
-    parser.add_argument("--llm-provider", choices=["gemini", "mock"], default=None)
+    parser.add_argument("--llm-provider", choices=["gemini", "groq", "mock"], default=None)
     parser.add_argument("--search-provider", choices=["tavily", "mock"], default=None)
     parser.add_argument("--scraper-provider", choices=["scrapegraph", "mock"], default=None)
     parser.add_argument("--report-provider", choices=["jinja", "mock"], default=None)

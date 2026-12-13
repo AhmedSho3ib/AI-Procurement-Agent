@@ -27,6 +27,7 @@ def health(container: Annotated[AppContainer, Depends(get_container)]) -> dict[s
     return {
         "status": "ok",
         "app_name": settings.app_name,
+        "description": settings.app_description,
         "version": settings.app_version,
         "environment": settings.environment,
         "timestamp": datetime.now(UTC).isoformat(),

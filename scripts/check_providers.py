@@ -114,6 +114,29 @@ def check_credential(name: str, value: Any, *, required: bool) -> list[str]:
     return [_status(ok, detail)]
 
 
+def check_groq(settings: Settings, *, network: bool) -> list[str]:
+    lines = check_credential("groq", settings.groq_api_key, required=settings.llm_provider == "groq")
+    if not network or settings.llm_provider != "groq" or settings.groq_api_key is None:
+        return lines
+
+    request = urllib.request.Request(
+        "https://api.groq.com/openai/v1/models",
+        headers={
+            "Authorization": f"Bearer {settings.groq_api_key.get_secret_value()}",
+            # Groq's CDN rejects urllib's default User-Agent with 403.
+            "User-Agent": "ai-procurement-agent/check-providers",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            count = len(json.load(response).get("data", []))
+        lines.append(_status(count > 0, f"groq reachable, {count} models visible"))
+    except Exception as error:  # noqa: BLE001 - reported, never raised
+        message = redact_secrets(str(error))[:200]
+        lines.append(_status(False, f"groq check failed: {type(error).__name__}: {message}"))
+    return lines
+
+
 def check_gemini(settings: Settings, *, network: bool) -> list[str]:
     lines = check_credential("google", settings.google_api_key, required=settings.llm_provider == "gemini")
     if not network or settings.llm_provider != "gemini" or settings.google_api_key is None:
@@ -152,9 +175,10 @@ def main(argv: list[str] | None = None) -> int:
     failures = 0
 
     print("  [llm]")
-    for line in check_gemini(settings, network=args.network):
-        print(f"    {line}")
-        failures += line.startswith("FAIL")
+    for check in (check_groq, check_gemini):
+        for line in check(settings, network=args.network):
+            print(f"    {line}")
+            failures += line.startswith("FAIL")
 
     print("  [search]")
     for line in check_credential(

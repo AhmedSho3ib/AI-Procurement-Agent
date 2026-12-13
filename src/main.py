@@ -55,10 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title=container.settings.app_name,
         version=container.settings.app_version,
-        description=(
-            "Multi-agent AI procurement research API. Generates search queries, executes them, "
-            "extracts structured product data and produces a procurement report."
-        ),
+        description=container.settings.app_description,
         lifespan=lifespan,
     )
     app.state.container = container

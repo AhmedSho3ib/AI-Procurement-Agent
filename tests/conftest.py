@@ -70,6 +70,7 @@ TEMPLATES_DIR = REPO_ROOT / "templates"
 #: Credentials that must never be visible to a test, whatever the host environment.
 CREDENTIAL_ENV_VARS = (
     "GOOGLE_API_KEY",
+    "GROQ_API_KEY",
     "AGENTOPS_API_KEY",
     "TVLY_API_KEY",
     "TAVILY_API_KEY",

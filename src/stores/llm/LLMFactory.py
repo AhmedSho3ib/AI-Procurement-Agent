@@ -13,6 +13,7 @@ from typing import ClassVar
 from src.stores.llm.LLMEnums import LLMProvider
 from src.stores.llm.LLMInterface import LLMInterface
 from src.stores.llm.providers.GeminiProvider import GeminiProvider
+from src.stores.llm.providers.GroqProvider import GroqProvider
 from src.stores.llm.providers.MockProvider import MockProvider
 from src.utils.config import Settings
 from src.utils.exceptions import ConfigurationError
@@ -83,9 +84,20 @@ def _build_gemini(settings: Settings) -> LLMInterface:
     )
 
 
+def _build_groq(settings: Settings) -> LLMInterface:
+    return GroqProvider(
+        api_key=settings.groq_api_key,
+        model=settings.groq_model,
+        temperature=settings.llm_temperature,
+        max_retries=settings.max_retries,
+        retry_backoff_seconds=settings.retry_backoff_seconds,
+    )
+
+
 def _build_mock(settings: Settings) -> LLMInterface:
     return MockProvider(model="mock-llm", temperature=settings.llm_temperature)
 
 
 LLMFactory.register(LLMProvider.GEMINI, _build_gemini)
+LLMFactory.register(LLMProvider.GROQ, _build_groq)
 LLMFactory.register(LLMProvider.MOCK, _build_mock)

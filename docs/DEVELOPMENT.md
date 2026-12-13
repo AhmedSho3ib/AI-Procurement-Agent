@@ -173,7 +173,7 @@ Example: an OpenAI LLM provider.
 4. `src/utils/config.py` → add the credential field (unprefixed alias, `SecretStr`)
    and extend the provider-name literal.
 5. `.env.example` → document the new variables.
-6. Tests → add a fake-client test next to the Gemini one.
+6. Tests → add a fake-client test next to the Groq one.
 
 Nothing in `routes/`, `controllers/`, `services/` or `schemas/` changes. That is
 the Dependency Inversion guarantee this project is built around.

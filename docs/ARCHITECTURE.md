@@ -118,7 +118,7 @@ Four external systems can be swapped without touching the business workflow:
 
 | Store | Interface | Factory | Providers |
 | --- | --- | --- | --- |
-| LLM | `LLMInterface` | `LLMFactory` | `GeminiProvider`, `MockProvider` |
+| LLM | `LLMInterface` | `LLMFactory` | `GroqProvider`, `GeminiProvider`, `MockProvider` |
 | Search | `SearchInterface` | `SearchFactory` | `TavilyProvider`, `MockProvider` |
 | Scraping | `ScraperInterface` | `ScraperFactory` | `ScrapeGraphProvider`, `MockProvider` |
 | Reporting | `ReportInterface` | `ReportFactory` | `JinjaHTMLProvider`, `MockProvider` |
@@ -234,7 +234,7 @@ already-computed result.
 * Behaviour settings are namespaced `APP_*` (`APP_DEBUG`, `APP_PORT`, …). This is
   not cosmetic: during development this project hit a real collision with an
   ambient host variable `DEBUG=WARN` that broke startup. Provider credentials keep
-  their canonical names (`GOOGLE_API_KEY`, `TVLY_API_KEY`, …) so existing tooling
+  their canonical names (`GROQ_API_KEY`, `TVLY_API_KEY`, …) so existing tooling
   and the original `.env` keep working.
 * Secrets are `SecretStr`. `Settings.safe_summary()` and `/health` expose booleans
   only — a test asserts that no credential shape appears in the health payload.

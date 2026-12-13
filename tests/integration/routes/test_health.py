@@ -34,6 +34,7 @@ class TestHealth:
     def test_configuration_summary_reports_booleans_only(self, client: TestClient) -> None:
         payload = client.get("/health").json()
         assert payload["configuration"]["credentials_configured"] == {
+            "groq": False,
             "google": False,
             "tavily": False,
             "scrapegraph": False,
