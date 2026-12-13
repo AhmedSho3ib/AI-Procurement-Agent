@@ -116,8 +116,8 @@ Rules for new tests:
   when you need an exact `WorkflowResult`.
 * Herd shared setup into `tests/conftest.py`. `make_settings()` builds hermetic
   settings with `_env_file=None`, so a developer's real `.env` cannot leak in.
-* Prototype captures in `tests/fixtures/` come from the original notebook run
-  (`notebooks/prototype-output/`) and are used to prove real data still flows.
+* Prototype captures in `tests/fixtures/` come from the original prototype run
+  (since removed from the repo; see git history) and are used to prove real data still flows.
 
 ---
 
@@ -287,5 +287,4 @@ templates/                      Jinja2 report templates
 tests/                          unit + integration suites with mock providers
 scripts/                        smoke test + provider doctor
 docs/                           this file, ARCHITECTURE.md, API.md
-notebooks/                      the original prototype, kept for reference
 ```

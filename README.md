@@ -251,8 +251,8 @@ Selection and reliability:
 | `APP_AGENTOPS_ENABLED` | `true`, `false` | `false` | Optional telemetry |
 
 > **Rotate any credential that has ever been written into a notebook, log file or
-> commit.** The original prototype kept keys in `.env` and used them from
-> `notebooks/CrewAI.ipynb`; treat those values as compromised.
+> commit.** The original prototype notebook (removed from the repo, still in git
+> history) read keys directly; treat any key it used as compromised.
 
 Verify your configuration (never prints secret values):
 
@@ -452,7 +452,6 @@ AI-Procurement-Agent/
 ├── tests/                          unit + integration + fixtures
 ├── scripts/                        smoke_test.py, check_providers.py
 ├── docs/                           ARCHITECTURE.md, API.md, DEVELOPMENT.md
-├── notebooks/                      the original prototype + captured outputs
 ├── .github/workflows/ci.yml        lint, format, types, tests, smoke, secret scan, Docker
 ├── Dockerfile · docker-compose.yml · Makefile · pyproject.toml
 ├── requirements.txt                pinned runtime dependencies (mirrors pyproject.toml)
