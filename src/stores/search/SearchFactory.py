@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from typing import ClassVar
 
+from src.stores.mcp import MCPClient
+from src.stores.search.providers.MCPProvider import MCPProvider
 from src.stores.search.providers.MockProvider import MockProvider as MockSearchProvider
 from src.stores.search.providers.TavilyProvider import TavilyProvider
 from src.stores.search.SearchEnums import SearchProvider
@@ -80,9 +82,24 @@ def _build_tavily(settings: Settings, include_domains: Sequence[str] | None) -> 
     )
 
 
+def _build_mcp(settings: Settings, include_domains: Sequence[str] | None) -> SearchInterface:
+    # The MCP tool has no domain filter; allowed domains are still enforced by the
+    # workflow's result filtering (rules.product_filtering).
+    client = MCPClient(
+        settings.mcp_server_url,
+        settings.mcp_api_key,
+        timeout_seconds=max(settings.request_timeout_seconds, 30.0),
+        provider=SearchProvider.MCP.value,
+    )
+    return MCPProvider(
+        client, max_retries=settings.max_retries, retry_backoff_seconds=settings.retry_backoff_seconds
+    )
+
+
 def _build_mock(settings: Settings, include_domains: Sequence[str] | None) -> SearchInterface:
     return MockSearchProvider(domains=include_domains, results_per_query=min(settings.search_max_results, 5))
 
 
 SearchFactory.register(SearchProvider.TAVILY, _build_tavily)
+SearchFactory.register(SearchProvider.MCP, _build_mcp)
 SearchFactory.register(SearchProvider.MOCK, _build_mock)

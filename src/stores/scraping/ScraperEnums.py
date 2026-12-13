@@ -11,4 +11,5 @@ class ScraperProvider(StrEnum):
     """Supported web scraping providers."""
 
     SCRAPEGRAPH = "scrapegraph"
+    MCP = "mcp"
     MOCK = "mock"

@@ -27,8 +27,8 @@ Environment = Literal["local", "development", "staging", "production", "test"]
 LogFormat = Literal["console", "json"]
 
 LLMProviderName = Literal["gemini", "groq", "mock"]
-SearchProviderName = Literal["tavily", "mock"]
-ScraperProviderName = Literal["scrapegraph", "mock"]
+SearchProviderName = Literal["tavily", "mcp", "mock"]
+ScraperProviderName = Literal["scrapegraph", "mcp", "mock"]
 ReportProviderName = Literal["jinja", "mock"]
 WorkflowName = Literal["crew", "sequential"]
 PersistenceBackend = Literal["sqlite", "memory"]
@@ -100,6 +100,15 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("SCRAPEGRAPH_API_KEY", "APP_SCRAPEGRAPH_API_KEY"),
     )
 
+    mcp_server_url: str = Field(
+        default="https://shoaib-mcp.vercel.app/mcp",
+        validation_alias=AliasChoices("MCP_SERVER_URL", "APP_MCP_SERVER_URL"),
+    )
+    mcp_api_key: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices("MCP_API_KEY", "APP_MCP_API_KEY"),
+    )
+
     agentops_enabled: bool = False
     agentops_api_key: SecretStr | None = Field(
         default=None,
@@ -143,6 +152,8 @@ class Settings(BaseSettings):
             raise ValueError("SEARCH_PROVIDER=tavily requires TVLY_API_KEY to be set")
         if self.scraper_provider == "scrapegraph" and not self._has_secret(self.scrapegraph_api_key):
             raise ValueError("SCRAPER_PROVIDER=scrapegraph requires SCRAPEGRAPH_API_KEY to be set")
+        if "mcp" in (self.search_provider, self.scraper_provider) and not self._has_secret(self.mcp_api_key):
+            raise ValueError("SEARCH_PROVIDER/SCRAPER_PROVIDER=mcp requires MCP_API_KEY to be set")
         if self.agentops_enabled and not self._has_secret(self.agentops_api_key):
             raise ValueError("AGENTOPS_ENABLED=true requires AGENTOPS_API_KEY to be set")
         return self

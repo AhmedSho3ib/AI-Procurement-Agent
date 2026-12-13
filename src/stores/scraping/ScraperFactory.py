@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import ClassVar
 
+from src.stores.mcp import MCPClient
+from src.stores.scraping.providers.MCPProvider import MCPProvider
 from src.stores.scraping.providers.MockProvider import MockProvider as MockScraperProvider
 from src.stores.scraping.providers.ScrapeGraphProvider import ScrapeGraphProvider
 from src.stores.scraping.ScraperEnums import ScraperProvider
@@ -71,9 +73,22 @@ def _build_scrapegraph(settings: Settings) -> ScraperInterface:
     )
 
 
+def _build_mcp(settings: Settings) -> ScraperInterface:
+    client = MCPClient(
+        settings.mcp_server_url,
+        settings.mcp_api_key,
+        timeout_seconds=max(settings.request_timeout_seconds, 60.0),
+        provider=ScraperProvider.MCP.value,
+    )
+    return MCPProvider(
+        client, max_retries=settings.max_retries, retry_backoff_seconds=settings.retry_backoff_seconds
+    )
+
+
 def _build_mock(settings: Settings) -> ScraperInterface:
     return MockScraperProvider()
 
 
 ScraperFactory.register(ScraperProvider.SCRAPEGRAPH, _build_scrapegraph)
+ScraperFactory.register(ScraperProvider.MCP, _build_mcp)
 ScraperFactory.register(ScraperProvider.MOCK, _build_mock)

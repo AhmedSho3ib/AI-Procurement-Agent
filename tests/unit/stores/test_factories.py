@@ -122,8 +122,8 @@ class TestProviderNameConsistency:
         ("enum", "expected"),
         [
             (LLMProvider, {"gemini", "groq", "mock"}),
-            (SearchProvider, {"tavily", "mock"}),
-            (ScraperProvider, {"scrapegraph", "mock"}),
+            (SearchProvider, {"tavily", "mcp", "mock"}),
+            (ScraperProvider, {"scrapegraph", "mcp", "mock"}),
             (ReportProvider, {"jinja", "mock"}),
         ],
     )

@@ -241,8 +241,10 @@ Selection and reliability:
 | Variable | Values | Default | Purpose |
 | --- | --- | --- | --- |
 | `APP_LLM_PROVIDER` | `groq`, `gemini`, `mock` | `groq` | LLM provider |
-| `APP_SEARCH_PROVIDER` | `tavily`, `mock` | `tavily` | Search provider |
-| `APP_SCRAPER_PROVIDER` | `scrapegraph`, `mock` | `scrapegraph` | Scraping provider |
+| `APP_SEARCH_PROVIDER` | `tavily`, `mcp`, `mock` | `tavily` | Search provider (`mcp` = `tavily_search` on the MCP server) |
+| `APP_SCRAPER_PROVIDER` | `scrapegraph`, `mcp`, `mock` | `scrapegraph` | Scraping provider (`mcp` = `web_scraping_tool` on the MCP server) |
+| `MCP_SERVER_URL` | URL | `https://shoaib-mcp.vercel.app/mcp` | MCP server (Streamable HTTP) |
+| `MCP_API_KEY` | secret | — | Bearer key for the MCP server; required when a provider is `mcp` |
 | `APP_REPORT_PROVIDER` | `jinja`, `mock` | `jinja` | Report renderer |
 | `APP_WORKFLOW` | `crew`, `sequential` | `crew` | Agentic vs deterministic pipeline |
 | `APP_PERSISTENCE_BACKEND` | `sqlite`, `memory` | `sqlite` | Run storage |

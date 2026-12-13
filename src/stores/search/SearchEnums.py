@@ -11,4 +11,5 @@ class SearchProvider(StrEnum):
     """Supported search providers."""
 
     TAVILY = "tavily"
+    MCP = "mcp"
     MOCK = "mock"
